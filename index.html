@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caterina Marton</title>
+<meta name="description" content="Caterina Marton: R&amp;D and data analysis in agrifood systems. One zoom, from molecules to the stars.">
+<meta name="theme-color" content="#06181A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..500;1,6..72,400&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  /* design.md tokens, sampled from Caterina's references: night forest, mist, moonlight. Layout: one full-screen stage; text on 5 columns at left, the scene on 7 at right. Lime is the firefly: the zoom target, the active scale, the primary button, nothing else. */
+  --night:#06181A; --bg:#0B3234; --forest:#243133; --emerald:#336058; --mist:#61ABBA; --plum:#332B37; --slate:#4A4A58;
+  --text:#FFFFFF; --text-2:#B9CDCD; --accent:#D9F03A; --on-accent:#06181A;
+  --line:rgba(255,255,255,.10); --line-strong:rgba(255,255,255,.24);
+  --serif:"Newsreader","Iowan Old Style","Times New Roman",serif;
+  --mono:"DM Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+  --margin:24px;
+  color-scheme:dark;
+}
+@media (min-width:720px){:root{--margin:48px}}
+@media (min-width:1200px){:root{--margin:80px}}
+
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--night);color:var(--text);font-family:var(--serif);font-size:1.125rem;line-height:1.6;font-optical-sizing:auto;overflow:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.04;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.1 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2,h3,p,ul,ol,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:1px solid var(--text);outline-offset:4px;border-radius:4px}
+sup{font-size:.62em;line-height:0;position:relative;top:-.55em;vertical-align:baseline}
+
+/* the eight text styles */
+.t-display{font-size:clamp(2.75rem,6vw,5.5rem);line-height:1;letter-spacing:-.03em;font-weight:400}
+.t-h2{font-size:clamp(2rem,3.6vw,3rem);line-height:1.1;letter-spacing:-.02em;font-weight:400}
+.t-h3{font-size:1.375rem;line-height:1.3;letter-spacing:-.01em;font-weight:500}
+.t-lead{font-size:1.375rem;line-height:1.45}
+.t-body{font-size:1.125rem;line-height:1.6}
+.t-small{font-size:.9375rem;line-height:1.5}
+.t-data{font-family:var(--mono);font-size:.8125rem;line-height:1.4;letter-spacing:.02em}
+.t-datal{font-family:var(--mono);font-size:clamp(1.5rem,3vw,2.5rem);line-height:1.1}
+
+.stage{position:fixed;inset:0;overflow:hidden;background:var(--night)}
+#sky{position:absolute;inset:0;width:100%;height:100%;display:block}
+#world{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .2s var(--ease)}
+.ln{fill:none;stroke:var(--text);stroke-width:1.4;stroke-opacity:.72;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.ln.main{stroke-opacity:.95;stroke-width:1.9}
+.spec circle.ln,.spec rect.ln,.spec ellipse.ln,.ln.body{fill:rgba(255,255,255,.06)}
+.pin .ring{fill:none!important}
+.pt{fill:none;stroke:var(--text);stroke-linecap:round;vector-effect:non-scaling-stroke}
+.atom{font-family:var(--mono);fill:var(--text);font-size:26px}
+.atom.sm{font-size:17px}
+.lab{font-family:var(--mono);fill:var(--text-2);font-size:19px;letter-spacing:.02em;opacity:0;transition:opacity .32s var(--ease)}
+.settled .lab{opacity:1}
+.spec{cursor:pointer}
+.spec .hit{fill:transparent;stroke:none}
+.spec:hover .ln,.spec.on .ln{stroke-opacity:1;stroke-width:2.2}
+.spec:hover .lab,.spec.on .lab{fill:var(--text)}
+.dim .spec:not(.on) .ln{stroke-opacity:.34}
+.lab .e{font-size:13px}
+.rem{cursor:pointer}
+.rem .ring{stroke-opacity:.5}
+.rem:hover .ring{stroke-opacity:1}
+.seed{cursor:pointer}
+.seed .core{fill:var(--accent);transition:transform .15s var(--ease);transform-box:fill-box;transform-origin:center}
+.seed:hover .core{transform:scale(1.2)}
+.seed .halo{fill:none;stroke:var(--accent);stroke-width:1;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:breathe 3.2s var(--ease) infinite alternate}
+.seed .lab{opacity:1}
+
+/* HUD */
+.hud-top{position:absolute;left:var(--margin);right:var(--margin);top:24px;display:flex;justify-content:space-between;align-items:baseline;z-index:5}
+.hud-top a{text-decoration:none}
+.hud-top .name{font-weight:500}
+.hud-top nav a{border-bottom:1px solid var(--line-strong);padding-bottom:2px;transition:border-color .15s var(--ease)}
+.hud-top nav a:hover{border-color:var(--text)}
+.ladder{position:absolute;left:16px;top:50%;transform:translateY(-50%);display:none;flex-direction:column-reverse;gap:16px;z-index:5}
+.ladder::before{content:"";position:absolute;left:5.5px;top:6px;bottom:6px;width:1px;background:var(--line-strong)}
+.ladder button{position:relative;display:block;width:12px;height:12px;border-radius:50%;background:var(--night);border:1px solid var(--text-2);transition:transform .15s var(--ease),background-color .15s var(--ease)}
+.ladder button:hover:not(:disabled){transform:translateY(-2px)}
+.ladder button[aria-current="true"]{background:var(--accent);border-color:var(--accent)}
+.ladder button:disabled{opacity:.3;cursor:default}
+.readout{position:absolute;left:var(--margin);bottom:32px;z-index:5;display:flex;align-items:flex-end;gap:32px}
+.readout .rd-name{color:var(--text-2)}
+.steps{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;white-space:nowrap;height:48px;padding:0 24px;border-radius:999px;border:1px solid var(--line-strong);font-size:.9375rem;line-height:1;text-decoration:none;transition:transform .15s var(--ease),border-color .15s var(--ease)}
+.btn:hover:not(:disabled){transform:translateY(-2px);border-color:var(--text)}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn:disabled{opacity:.3;cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:500}
+.out{position:absolute;right:var(--margin);top:96px;z-index:5;display:flex;align-items:center;gap:16px;flex-direction:row-reverse}
+.out .dot{position:relative;width:20px;height:20px;border-radius:50%;background:var(--accent);flex:none;transition:transform .15s var(--ease)}
+.out .dot::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:1px solid var(--accent);opacity:.5;animation:breathe 3.2s var(--ease) infinite alternate}
+@keyframes breathe{from{transform:scale(.8);opacity:.6}to{transform:scale(1.25);opacity:.15}}
+.out:hover .dot{transform:scale(1.2)}
+.out:active .dot{transform:scale(.98)}
+.out-l{color:var(--text-2);text-align:right}
+.out-l b{font-weight:400;color:var(--text)}
+.out[hidden],.readout[hidden],.panel[hidden],.intro[hidden],.shot[hidden]{display:none}
+
+/* intro */
+.intro{position:absolute;left:var(--margin);top:50%;transform:translateY(-50%);width:min(640px,calc(100% - 2*var(--margin)));z-index:4}
+.intro .epi{font-style:italic;color:var(--text-2);margin-bottom:24px}
+.intro h1{margin-bottom:32px}
+.intro .t-lead{color:var(--text-2);max-width:40ch;margin-bottom:32px}
+.intro .row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+.intro .t-data{color:var(--text-2)}
+.intro > *{animation:rise .32s var(--ease) both}
+.intro > :nth-child(2){animation-delay:50ms}.intro > :nth-child(3){animation-delay:100ms}.intro > :nth-child(4){animation-delay:150ms}.intro > :nth-child(5){animation-delay:200ms}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* panel */
+.panel{position:absolute;left:var(--margin);top:50%;transform:translateY(-50%);width:min(460px,36vw);max-height:calc(100% - 256px);overflow-y:auto;z-index:4;transition:opacity .2s var(--ease);scrollbar-width:thin}
+.moving .panel,.moving .shot,.moving .out-l{opacity:0}
+.panel .title{margin-bottom:16px}
+.panel .body{color:var(--text-2);max-width:64ch;margin-bottom:24px}
+.panel.enter > *{animation:rise .32s var(--ease) both}
+.panel.enter > :nth-child(2){animation-delay:50ms}.panel.enter > :nth-child(3){animation-delay:100ms}.panel.enter > :nth-child(4){animation-delay:150ms}.panel.enter > :nth-child(5){animation-delay:200ms}
+.panel.wide{width:min(780px,calc(100% - 2*var(--margin)));pointer-events:none}
+.panel.wide a,.panel.wide button,.panel.wide .mail{pointer-events:auto}
+.panel.wide .title{text-wrap:balance}
+.panel.wide .body{max-width:52ch}
+.panel.wide .title{margin-bottom:24px}
+.panel.wide .t-lead{font-style:italic;color:var(--text-2);margin-bottom:24px}
+.panel .row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+.panel .mail{color:var(--text-2)}
+.s-row.place{padding:6px 0}
+.yr{color:var(--text-2);flex:none}
+.pin .ring{opacity:0}
+.pin.on .ring,.pin:hover .ring{opacity:1}
+#gGrat,#gLand{pointer-events:none}
+#gHit{cursor:grab}
+.specs li{border-top:1px solid var(--line)}
+.specs li:last-child{border-bottom:1px solid var(--line)}
+.s-row{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;padding:12px 0;transition:transform .15s var(--ease)}
+.s-row:hover{transform:translateY(-2px)}
+.s-row:active{transform:scale(.98)}
+.tags{display:flex;gap:4px;flex:none}
+.tags i{font-style:normal;font-family:var(--mono);font-size:.8125rem;line-height:1.4;letter-spacing:.02em;color:var(--text-2);border:1px solid var(--line-strong);border-radius:4px;padding:0 8px}
+.back{color:var(--text-2);border-bottom:1px solid var(--line-strong);margin-bottom:24px;padding-bottom:2px}
+.back:hover{color:var(--text);border-color:var(--text)}
+.card h3{margin-bottom:8px}
+.card .tags{margin-bottom:16px}
+.card .text{color:var(--text-2);margin-bottom:24px}
+.card-b{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:24px;align-items:end}
+.stat b{display:block;font-weight:400}
+.stat span{color:var(--text-2)}
+.slot{aspect-ratio:4/5;border:1px solid var(--line-strong);border-radius:4px;display:flex;align-items:flex-end;padding:8px;color:var(--text-2)}
+.shot{position:absolute;right:var(--margin);bottom:32px;width:200px;z-index:4;transition:opacity .2s var(--ease)}
+.shot img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px;display:block}
+.shot .slot{width:100%}
+.shot.land{width:270px}
+.shot.land img{aspect-ratio:3/2}
+.shot figcaption{color:var(--text-2);margin-top:8px}
+.note{position:absolute;right:var(--margin);top:96px;z-index:5;color:var(--text-2);text-align:right;max-width:28ch}
+
+
+/* Record: the full CV. Functional UI: one column of labelled sections, label on 4 columns, content on 8 */
+.record{position:fixed;inset:0;z-index:60;background:rgba(4,14,16,.58);overflow-y:auto;padding:0 var(--margin) 128px}
+.record[hidden]{display:none}
+.stage.rec-open > :not(#sky){visibility:hidden}
+.rec-in{max-width:1200px;margin:0 auto}
+.rec-bar{position:sticky;top:0;z-index:2;margin:0 calc(-1*var(--margin));padding:24px var(--margin) 16px;background:#061315;border-bottom:1px solid var(--line)}
+.rec-top{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:1200px;margin:0 auto}
+.rec-bar .tabs{max-width:1200px;margin:0 auto}
+.rec-head{padding:48px 0 48px}
+.rec-head h1{margin-bottom:16px}
+.rec-head p{color:var(--text-2);max-width:64ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:24px;margin-top:48px}
+.facts b{display:block;font-weight:400}
+.facts span{color:var(--text-2)}
+.rec-sec{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px;padding:64px 0}
+.rec-sec h2{position:sticky;top:176px;align-self:start}
+.rec-sec h3{margin:32px 0 4px}
+.rec-sec h3:first-child{margin-top:0}
+.rec-sec .meta{color:var(--text-2);margin-bottom:12px}
+.rec-sec p{max-width:64ch;color:var(--text-2)}
+.rec-sec p + p{margin-top:12px}
+.tbl{width:100%;border-collapse:collapse;margin:8px 0 16px}
+.tbl th{text-align:left;font-weight:400;color:var(--text-2);padding:0 16px 8px 0;border-bottom:1px solid var(--line-strong)}
+.tbl td{padding:12px 16px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td:last-child,.tbl th:last-child{padding-right:0;text-align:right;white-space:nowrap}
+.tbl small{display:block;color:var(--text-2);font-size:.9375rem;line-height:1.5}
+.tbl.two td:last-child,.tbl.two th:last-child{width:64px}
+.tbl tr + tr th{padding-top:24px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0 0}
+.tabs .btn[aria-selected="true"]{background:var(--text);border-color:var(--text);color:var(--on-accent)}
+.rec-sec[hidden]{display:none}
+.lst li{padding:12px 0;border-bottom:1px solid var(--line);color:var(--text-2)}
+.lst li b{font-weight:500;color:var(--text)}
+.lst a{color:var(--text);text-underline-offset:3px}
+@media (max-width:959px){.tabs{flex-wrap:nowrap;overflow-x:auto}.tabs .btn{flex:none;height:40px;padding:0 12px}.rec-sec{grid-template-columns:1fr;padding:48px 0}.rec-sec h2{position:static}.tbl td:last-child,.tbl th:last-child{white-space:normal}.tbl{table-layout:fixed}.tbl th:last-child{width:44px}.tbl td,.tbl th{overflow-wrap:anywhere;padding-right:8px}.rec-top{flex-wrap:wrap}.rec-top .btn{height:40px;padding:0 12px}.record{overflow-x:hidden}}
+@media (min-width:960px){.ladder{display:flex}}
+@media (max-width:959px){
+  .panel{top:46%;bottom:88px;transform:none;width:auto;right:var(--margin);max-height:none}
+  .readout{left:var(--margin);right:var(--margin);bottom:16px;justify-content:space-between;align-items:center;gap:16px}
+  .readout .t-datal{font-size:1.5rem}
+  .out{top:64px}
+  .shot{position:static;width:160px;margin-top:24px}
+  .lab{display:none}
+  .intro{top:auto;bottom:48px;transform:none}
+  .btn{height:44px;padding:0 16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition-duration:.2s!important}
+}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <svg id="world" aria-hidden="true" focusable="false"></svg>
+
+  <header class="hud-top">
+    <a class="name t-small" href="#top">Caterina Marton</a>
+    <nav class="t-small"><a href="#record" data-record="1">Programme and press</a> &nbsp; <a href="mailto:catemarton@gmail.com">Contact</a></nav>
+  </header>
+
+  <ol class="ladder" id="ladder" aria-label="Scales"></ol>
+
+  <section class="intro" id="intro">
+    <p class="epi t-small">“God does not play dice.” Albert Einstein, 1926</p>
+    <h1 class="t-display">From molecules to the stars.</h1>
+    <p class="t-lead">I'm Caterina Marton, R&amp;D and data analysis in agrifood. Einstein meant that the world runs on rules, not on chance. I am too curious not to read those rules. They are the same from a molecule to a star, and that is the thread of everything I do.</p>
+    <div class="row">
+      <button class="btn primary" id="start" type="button">Start the zoom</button>
+      <a class="btn" href="Caterina-Marton-CV.pdf" download>Download my CV</a>
+      <a class="btn" href="#record" data-record="1">Programme and press</a>
+    </div>
+    <p class="t-data">7 scales, from 10<sup>−9</sup> m to 10<sup>21</sup> m</p>
+  </section>
+
+  <section class="panel" id="panel" hidden aria-live="polite"></section>
+
+  <button class="out" id="out" type="button" hidden><span class="dot" aria-hidden="true"></span><span class="out-l t-data" id="outL"></span></button>
+
+  <div class="readout" id="readout" hidden>
+    <div><p class="t-datal" id="rdExp"></p><p class="rd-name t-data" id="rdName"></p></div>
+    <div class="steps"><button class="btn" id="zin" type="button">Zoom in</button><button class="btn" id="zout" type="button">Zoom out</button></div>
+  </div>
+
+  <figure class="shot" id="shot" hidden></figure>
+</div>
+
+<section class="record" id="record" hidden aria-label="Record">
+ <div class="rec-in">
+  <div class="rec-bar" id="recBar"><div class="rec-top"><span class="t-small" style="font-weight:500">Caterina Marton · Programme and press</span><span style="display:flex;gap:8px"><a class="btn" href="Caterina-Marton-CV.pdf" download>Download my CV</a><button class="btn primary" type="button" id="recBack">Back to the zoom</button></span></div>
+  <div class="tabs" role="tablist" id="tabs"><button class="btn" type="button" role="tab" data-tab="education" aria-selected="true">Programme</button><button class="btn" type="button" role="tab" data-tab="press" aria-selected="false">Press</button></div></div>
+  
+  
+  <section class="rec-sec" id="education"><h2 class="t-h2">Programme</h2><div>
+   <h3 class="t-h3">MSc in Agrifood Innovation Management, 110/110 summa cum laude</h3><p class="meta t-data">University of Trento (C3A) · 09/2024 to 07/2026 · taught in English</p>
+   <table class="tbl t-small"><tr><th>Course</th><th>Lecturer</th><th>ECTS</th></tr><tr><td>Plant physiology applied to agricultural production<small>Growth, nutrition and defence against abiotic stress</small></td><td>Michele Perazzolli</td><td class="t-data">6</td></tr><tr><td>Improvement in Crop Production<small>Fruit quality improvement and ripening physiology. New plant breeding techniques</small></td><td>Fabrizio Costa, Stella Grando</td><td class="t-data">12</td></tr><tr><td>Short cycle breeding and innovative techniques to improve product quality<small>Animal management and supply-chain techniques</small></td><td>Sihem Dabbou</td><td class="t-data">6</td></tr><tr><td>Biopesticides and innovative techniques for plant protection<small>Biofungicides for plant pathogens. Bioinsecticides and semiochemicals for insect pests</small></td><td>Gerardo Puopolo, Gianfranco Anfora, Rachele Nieri</td><td class="t-data">6</td></tr><tr><td>Experimental design and sampling plans, statistical tests and programming<small>Analysis of agri-food and environmental data</small></td><td>Roberto Rosà</td><td class="t-data">4</td></tr><tr><td>Food production and processing<small>Food composition and physico-chemical transformations. Physical characteristics and chemical properties of food</small></td><td>Eugenio Aprea</td><td class="t-data">12</td></tr><tr><td>Agri-food marketing analysis and techniques<small></small></td><td>Simone Cerroni</td><td class="t-data">6</td></tr><tr><td>Innovative plants and automation for agri-food production and transformation<small></small></td><td>Annachiara Berardinelli</td><td class="t-data">6</td></tr><tr><td>Agri-food law<small>Introductory notions and the regulation of innovation: how to protect innovation in the agri-food sector</small></td><td>Matteo Ferrari</td><td class="t-data">6</td></tr></table>
+   <p>Thesis: <i>Molecular Characterization of Resistance Loci in Hybrids of Vitis Species from the FEM Germplasm Collection</i>. Supervisor Prof. Fabrizio Costa, co-supervisors Dr. Paola Bettinelli and Dr. Laura Costantini, in the unit led by Dr. Silvia Vezzulli.</p>
+   <h3 class="t-h3">Erasmus+ exchange</h3><p class="meta t-data">Wageningen University &amp; Research · 08/2025 to 01/2026</p>
+   <table class="tbl t-small"><tr><th>Course</th><th>Lecturer</th><th></th></tr><tr><td>Microbial Ecology<small>Sterile cultures and plating. Research proposal on microbiome engineering: 16S, metabolomics, RNA-seq</small></td><td>Hauke Smidt</td><td class="t-data"></td></tr><tr><td>Computational Biology<small>Genome assembly and annotation, sequence and structure analysis, proteomics tools. Final project on GpxA: 9.7/10</small></td><td></td><td class="t-data"></td></tr><tr><td>Advanced Biochemical Analysis of Foods<small>Product Authenticity and Toxicology. Product Composition</small></td><td></td><td class="t-data"></td></tr><tr><td>Advanced Sensory Methods and Sensometrics<small>Full sensory research protocol. QDA, Napping, Sorting, CATA, JAR, Ideal Profile Mapping. PCA, correspondence analysis and preference mapping in R</small></td><td>Betina Piqueras-Fiszman</td><td class="t-data"></td></tr></table>
+   <h3 class="t-h3">II-level Master in Omics Data Analysis, 60 ECTS</h3><p class="meta t-data">University of Padova · online · 12/2026 to 09/2027 · Director Prof. Davide Risso</p>
+   <p>Statistical and computational methods for omics data, in R and Bioconductor. Six modules:</p><ul class="lst t-small"><li><b>Gene expression sequencing and quantification.</b> R and Bioconductor for omics data, sequence alignment and quantification.</li><li><b>Transcriptomics.</b> Statistical and computational methods for gene expression analysis.</li><li><b>Metabolomics and proteomics.</b> Statistical tools for proteome and metabolome data.</li><li><b>Genomics and epigenomics.</b> Genome-wide association studies, chromatin and transcription factor analysis.</li><li><b>Metagenomics.</b> Statistical and computational challenges of microbial community data.</li><li><b>Single-cell data analysis.</b> Then a project on real data, building on my SSR genotyping and QTL and GWAS curation.</li></ul>
+   <h3 class="t-h3">BSc in Viticulture and Oenology, completed in two years</h3><p class="meta t-data">University of Trento and Fondazione Edmund Mach · 09/2021 to 12/2023</p>
+   <table class="tbl two t-small"><tr><th>Year 1</th><th>ECTS</th></tr><tr><td>Mathematics and statistics</td><td class="t-data">6</td></tr><tr><td>Biology and ecology<small>General biology and ecology, both with lab practice</small></td><td class="t-data">12</td></tr><tr><td>General and inorganic chemistry</td><td class="t-data">6</td></tr><tr><td>Organic chemistry</td><td class="t-data">6</td></tr><tr><td>Physics</td><td class="t-data">6</td></tr><tr><td>Economy and business administration</td><td class="t-data">6</td></tr><tr><td>Basic computer science</td><td class="t-data">3</td></tr><tr><td>Fruit science, physiology and genetics of fruit tree crops</td><td class="t-data">6</td></tr><tr><td>Principles of microbiology<small>With lab practice</small></td><td class="t-data">6</td></tr><tr><th>Year 2</th><th>ECTS</th></tr><tr><td>Agricultural chemistry and biochemistry<small>With lab practice</small></td><td class="t-data">6</td></tr><tr><td>Wine chemistry and wine microbiology<small>Wine microbiology with lab practice. Wine chemistry</small></td><td class="t-data">12</td></tr><tr><td>Viticulture 1<small>Grapevine morphology and physiology. Grapevine genetics and breeding, both with lab practice</small></td><td class="t-data">12</td></tr><tr><td>Enology 1<small>Sensory analysis with lab practice. Wine technology with lab practice</small></td><td class="t-data">12</td></tr><tr><td>Grapevine protection<small>Grapevine pathology. Grapevine entomology, both with lab practice</small></td><td class="t-data">12</td></tr><tr><td>Viticulture mechanisation and precision farming</td><td class="t-data">6</td></tr><tr><td>English language, level B2</td><td class="t-data">3</td></tr><tr><th>Year 3</th><th>ECTS</th></tr><tr><td>Enology 2<small>With lab practice</small></td><td class="t-data">6</td></tr><tr><td>Marketing and legislation of wine products<small>Wine legislation. Marketing and promotion of wine products</small></td><td class="t-data">12</td></tr><tr><td>Quality control laboratory for wine products</td><td class="t-data">6</td></tr><tr><td>Food engineering and oenological installations</td><td class="t-data">6</td></tr><tr><td>Viticulture 2: viticultural technique<small>With lab practice</small></td><td class="t-data">6</td></tr><tr><td>Two elective courses</td><td class="t-data">12</td></tr><tr><td>Internship</td><td class="t-data">6</td></tr><tr><td>Final exam<small>Thesis on the Bellussera training system</small></td><td class="t-data">6</td></tr></table><p>Official study plan for students who enrolled in 2021/22. I completed the three years in two.</p>
+   <h3 class="t-h3">AIS Sommelier, levels 1, 2 and 3</h3><p class="meta t-data">Italian Sommelier Association, Trento · 2024 to 2026</p>
+   <h3 class="t-h3">Erasmus+ BIP RADIANT, “Tradition in Culinary Innovation”</h3><p class="meta t-data">University of Porto · 02/2025 to 03/2025</p>
+  </div></section>
+  
+  
+  <section class="rec-sec" id="press"><h2 class="t-h2">Press</h2><div><p>Coverage of the Honourable Mention at the Gian Paolo Tosoni Award, Mantua, 24 October 2026.</p><ul class="lst t-small" style="margin-top:16px"><li><b>University of Trento, C3A</b>, news · <a href="https://www.centro3a.unitn.it/news/1136" target="_blank" rel="noopener">open</a></li><li><b>Il Sole 24 Ore</b>, print coverage of the award</li><li><b>La Tribuna di Treviso</b>, print coverage of the award</li><li><b>MantovaUno</b>, article · <a href="https://mantovauno.it/cronaca/innovazioni-in-agricoltura-assegnati-a-tre-studenti-il-premio-gian-paolo-tosoni/" target="_blank" rel="noopener">open</a></li><li><b>La Voce di Mantova</b>, article · <a href="https://vocedimantova.it/cronaca/assegnato-il-premio-gian-paolo-tosoni-2026-a-tre-studenti-universitari/" target="_blank" rel="noopener">open</a></li><li><b>La Voce di Mantova</b>, second article · <a href="https://vocedimantova.it/cronaca/tre-giovani-talenti-premiati-per-lagricoltura-del-domani/" target="_blank" rel="noopener">open</a></li><li><b>Radio Alfa Lombardia</b>, post · <a href="https://www.facebook.com/radioalfalombardia/posts/si-%C3%A8-svolta-questa-mattina-sabato-24-ottobre-2026-nella-sala-consiliare-del-muni/1723007533157750/" target="_blank" rel="noopener">open</a></li><li><b>Gazzetta di Mantova</b>, video · <a href="https://www.tiktok.com/@gazzettadimantova/video/7701031426149403937" target="_blank" rel="noopener">open</a></li><li><b>Instagram</b>, reel · <a href="https://www.instagram.com/reel/DfDXcZYMMth/" target="_blank" rel="noopener">open</a></li><li><b>Video</b>, 1 · <a href="https://www.youtube.com/watch?v=aTDTWX3ggGw" target="_blank" rel="noopener">open</a></li><li><b>Video</b>, 2 · <a href="https://www.youtube.com/watch?v=a9rw8Odm7u4" target="_blank" rel="noopener">open</a></li><li><b>Video</b>, 3 · <a href="https://www.youtube.com/watch?v=M-TvTwdASIE" target="_blank" rel="noopener">open</a></li></ul></div></section>
+  
+  
+ </div>
+</section>
+
+<script>
+(() => {
+  "use strict";
+  const DRAFT = true;            /* true: empty photo slots are shown as frames */
+  const K = 36;                  /* how many times bigger each scale is on screen */
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const $ = id => document.getElementById(id);
+  const stage = $("stage"), world = $("world"), panel = $("panel"), intro = $("intro"), outBtn = $("out"), shot = $("shot");
+
+  /* ---------- drawing helpers (local units, scene is about 1000 wide) ---------- */
+  const n = v => (+v).toFixed(1);
+  const P = (d, c = "") => `<path class="ln ${c}" d="${d}"/>`;
+  const C = (x, y, r, c = "") => `<circle class="ln ${c}" cx="${n(x)}" cy="${n(y)}" r="${r}"/>`;
+  const E = (x, y, rx, ry, rot = 0, c = "") => `<ellipse class="ln ${c}" cx="${n(x)}" cy="${n(y)}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${n(x)} ${n(y)})"/>`;
+  const DOT = (x, y, w = 4) => `<path class="pt" stroke-width="${w}" d="M${n(x)},${n(y)}h.01"/>`;
+  const A = (x, y, t, anchor = "middle", c = "") => `<text class="atom ${c}" x="${n(x)}" y="${n(y)}" text-anchor="${anchor}" dominant-baseline="central">${t}</text>`;
+  const LAB = (x, y, t, anchor = "start") => `<text class="lab" x="${n(x)}" y="${n(y)}" text-anchor="${anchor}">${t}</text>`;
+  const G = (k, inner, lx, ly, label, anchor) => `<g class="spec" data-k="${k}">${inner}${LAB(lx, ly, label, anchor)}</g>`;
+  const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  function ring(cx, cy, R) {
+    const v = [];
+    for (let i = 0; i < 6; i++) { const a = (-30 + 60 * i) * Math.PI / 180; v.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]); }
+    let d = "M" + v.map(p => n(p[0]) + "," + n(p[1])).join(" L") + " Z";
+    for (const i of [0, 2, 4]) {
+      const a = v[i], b = v[(i + 1) % 6], q = (p, k) => [cx + (p[0] - cx) * k, cy + (p[1] - cy) * k], ia = q(a, .78), ib = q(b, .78);
+      const m = t => [ia[0] + (ib[0] - ia[0]) * t, ia[1] + (ib[1] - ia[1]) * t], s = m(.1), e = m(.9);
+      d += ` M${n(s[0])},${n(s[1])} L${n(e[0])},${n(e[1])}`;
+    }
+    return { v, d };
+  }
+  const dbl = (x1, y1, x2, y2, off = 5) => { const dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy), ox = -dy / l * off, oy = dx / l * off; return `M${n(x1 + ox)},${n(y1 + oy)} L${n(x2 + ox)},${n(y2 + oy)} M${n(x1 - ox)},${n(y1 - oy)} L${n(x2 - ox)},${n(y2 - oy)}`; };
+  const EXP = e => `10<tspan class="e" dy="-7">${e}</tspan><tspan dy="7"> m</tspan>`;
+  const REM = (x, y, e, lx = x + 34, ly = y + 6, anchor = "start") => `<g class="rem"><circle cx="${x}" cy="${y}" r="44" fill="transparent"/><circle class="ln ring" cx="${x}" cy="${y}" r="22"/>${DOT(x, y, 7)}${LAB(lx, ly, EXP(e), anchor)}</g>`;
+  function coil(pts, x1, y1, x2, y2, turns, r) {            /* a helix seen from the side */
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len, N = turns * 10;
+    for (let i = 0; i <= N; i++) { const t = i / N, th = t * turns * 2 * Math.PI, al = t * len + r * .9 * (1 - Math.cos(th)), sd = r * Math.sin(th); pts.push([x1 + ux * al - uy * sd, y1 + uy * al + ux * sd]); }
+  }
+  const smoothPath = pts => { let d = `M${n(pts[0][0])},${n(pts[0][1])}`; for (let i = 1; i < pts.length - 1; i++) d += ` Q${n(pts[i][0])},${n(pts[i][1])} ${n((pts[i][0] + pts[i + 1][0]) / 2)},${n((pts[i][1] + pts[i + 1][1]) / 2)}`; const l = pts[pts.length - 1]; return d + ` L${n(l[0])},${n(l[1])}`; };
+
+  /* ---------- scenes ---------- */
+  function sceneMolecule() {
+    /* 2-phenylethanol: benzene ring, two CH2, OH */
+    const r = ring(-120, 30, 96), v0 = r.v[0], u = [83.1, -48], w = [83.1, 48];
+    const c1 = [v0[0] + u[0], v0[1] + u[1]], c2 = [c1[0] + w[0], c1[1] + w[1]], o = [c2[0] + u[0] * .7, c2[1] + u[1] * .7];
+    let s = G("aroma", P(r.d, "main") + P(`M${n(v0[0])},${n(v0[1])} L${n(c1[0])},${n(c1[1])} L${n(c2[0])},${n(c2[1])} L${n(o[0])},${n(o[1])}`, "main") + A(o[0] + 26, o[1] - 14, "OH"), -216, 170, "2-phenylethanol, rose");
+    /* tartaric acid: HOOC-CH(OH)-CH(OH)-COOH */
+    { const x = -400, y = -280, b = 46, h = 26.5, c = [[x, y], [x + b, y - h], [x + 2 * b, y], [x + 3 * b, y - h]];
+      let d = `M${c.map(p => n(p[0]) + "," + n(p[1])).join(" L")}`;
+      d += ` M${n(c[0][0])},${n(c[0][1])} L${n(c[0][0] - b * .8)},${n(c[0][1] - h * .8)}`;                 /* C1-OH */
+      d += ` M${n(c[1][0])},${n(c[1][1])} L${n(c[1][0])},${n(c[1][1] - 44)}`;                                /* C2-OH */
+      d += ` M${n(c[2][0])},${n(c[2][1])} L${n(c[2][0])},${n(c[2][1] + 44)}`;                                /* C3-OH */
+      d += ` M${n(c[3][0])},${n(c[3][1])} L${n(c[3][0] + b * .8)},${n(c[3][1] + h * .8)}`;                 /* C4-OH */
+      const dd = dbl(c[0][0], c[0][1], c[0][0], c[0][1] + 40, 4) + " " + dbl(c[3][0], c[3][1], c[3][0], c[3][1] - 40, 4);
+      s += G("acids", P(d) + P(dd) + A(c[0][0] - b * .8 - 16, c[0][1] - h * .8 - 6, "HO", "middle", "sm") + A(c[0][0], c[0][1] + 54, "O", "middle", "sm") + A(c[1][0], c[1][1] - 56, "OH", "middle", "sm") + A(c[2][0], c[2][1] + 58, "OH", "middle", "sm") + A(c[3][0], c[3][1] - 54, "O", "middle", "sm") + A(c[3][0] + b * .8 + 18, c[3][1] + h * .8 + 6, "OH", "middle", "sm"), x - 50, y + 110, "tartaric acid"); }
+    /* sulfur dioxide: bent, two double bonds */
+    { const x = 150, y = -330; s += G("so2", P(dbl(x - 12, y + 7, x - 50, y + 29, 4)) + P(dbl(x + 12, y + 7, x + 50, y + 29, 4)) + A(x, y, "S", "middle", "sm") + A(x - 62, y + 38, "O", "middle", "sm") + A(x + 62, y + 38, "O", "middle", "sm"), x - 70, y + 86, "sulfur dioxide"); }
+    /* gallic acid: ring, COOH on top, three OH below */
+    { const x = -340, y = 300, g = ring(x, y, 42), t = g.v[5], cc = [t[0], t[1] - 38];
+      let d = g.d + ` M${n(t[0])},${n(t[1])} L${n(cc[0])},${n(cc[1])} M${n(cc[0])},${n(cc[1])} L${n(cc[0] + 30)},${n(cc[1] - 17)}`;
+      for (const i of [1, 2, 3]) { const p = g.v[i], q = [x + (p[0] - x) * 1.62, y + (p[1] - y) * 1.62]; d += ` M${n(p[0])},${n(p[1])} L${n(q[0])},${n(q[1])}`; }
+      const dd = dbl(cc[0], cc[1], cc[0] - 30, cc[1] - 17, 3.5);
+      s += G("tannins", P(d) + P(dd) + A(cc[0] - 42, cc[1] - 24, "O", "middle", "sm") + A(cc[0] + 46, cc[1] - 24, "OH", "middle", "sm") + A(x + 76, y + 44, "OH", "middle", "sm") + A(x, y + 86, "OH", "middle", "sm") + A(x - 76, y + 44, "HO", "middle", "sm"), x + 110, y + 6, "gallic acid"); }
+    /* mass spectrum */
+    { const x = -60, y = 380, xs = [8, 30, 48, 70, 96, 118, 146], hs = [26, 74, 20, 104, 42, 60, 16];
+      let d = `M${x},${y} L${x + 160},${y}`; xs.forEach((q, i) => { d += ` M${x + q},${y} L${x + q},${y - hs[i]}`; });
+      s += G("auth", P(d), x, y + 34, "mass spectrum"); }
+    return s;
+  }
+
+  function sceneDNA() {
+    /* double helix along a tilted axis, rungs between the strands */
+    let a = "", b = "", rungs = "";
+    const Amp = 68, per = 250, x0 = -390, x1 = 390;
+    for (let x = x0; x <= x1; x += 6) { const y = Amp * Math.sin((x - x0) / per * 2 * Math.PI); a += (x === x0 ? "M" : "L") + n(x) + "," + n(y); b += (x === x0 ? "M" : "L") + n(x) + "," + n(-y); }
+    for (let x = x0 + 12; x <= x1; x += 26) { const y = Amp * Math.sin((x - x0) / per * 2 * Math.PI); if (Math.abs(y) > 14) rungs += `M${n(x)},${n(y)} L${n(x)},${n(-y)} `; }
+    let s = `<g class="spec" data-k="thesis"><g transform="rotate(-20)">${P(a, "main")}${P(b, "main")}${P(rungs)}</g>${LAB(250, -210, "grapevine DNA")}</g>`;
+    /* GpxA: schematic backbone, three helices joined by loops */
+    { const pts = [[-232, 372], [-212, 350]];
+      coil(pts, -196, 338, -118, 262, 4, 11); pts.push([-92, 226], [-60, 222]);
+      coil(pts, -36, 236, 46, 300, 4, 11); pts.push([74, 334], [70, 362]);
+      coil(pts, 44, 380, -84, 396, 5, 11); pts.push([-122, 388], [-150, 410], [-176, 440]);
+      s += G("gpxa", P(smoothPath(pts)), -232, 482, "GpxA, backbone sketch"); }
+    /* GWAS: small Manhattan plot */
+    { const x = 40, y = -300, r = rng(9); let d = `M${x},${y} L${x + 230},${y}`, dots = "";
+      for (let i = 0; i < 46; i++) { const px = x + 6 + i * 4.9, peak = Math.exp(-((i - 14) ** 2) / 8) * 78 + Math.exp(-((i - 33) ** 2) / 5) * 52; dots += DOT(px, y - 8 - r() * 20 - peak * (.55 + r() * .45), 3.2); }
+      s += G("gwas", P(d) + dots, x, y + 34, "GWAS, association peaks"); }
+    /* sequencing: short reads under a reference */
+    { const x = -460, y = 270, r = rng(4); let d = `M${x},${y} L${x + 190},${y}`;
+      for (let row = 1; row <= 4; row++) { let px = x + r() * 20; while (px < x + 170) { const l = 26 + r() * 34; d += ` M${n(px)},${y + row * 15} L${n(Math.min(px + l, x + 190))},${y + row * 15}`; px += l + 8 + r() * 14; } }
+      s += G("omics", P(d), x, y + 100, "sequencing reads"); }
+    /* genome editing: a cut in a short stretch of DNA */
+    { const x = -250, y = -330; let d = `M${x},${y} L${x + 78},${y} M${x + 102},${y} L${x + 180},${y} M${x},${y + 26} L${x + 78},${y + 26} M${x + 102},${y + 26} L${x + 180},${y + 26}`;
+      for (let q = 10; q < 180; q += 17) if (q < 76 || q > 104) d += ` M${x + q},${y} L${x + q},${y + 26}`;
+      d += ` M${x + 90},${y - 26} L${x + 90},${y - 8} M${x + 90},${y + 34} L${x + 90},${y + 52}`;
+      s += G("editing", P(d), x, y + 86, "genome editing, the cut"); }
+    return s + REM(-380, -230, "−9");
+  }
+
+  function sceneMicrobe() {
+    /* budding yeast: one outline for mother cell and bud, nucleus (the DNA sits there), vacuole */
+    const c1 = [-40, 0, 168], c2r = 74, dd = 212, an = -40 * Math.PI / 180, u = [Math.cos(an), Math.sin(an)], c2 = [c1[0] + dd * u[0], c1[1] + dd * u[1]];
+    const aa = (dd * dd + c1[2] * c1[2] - c2r * c2r) / (2 * dd), hh = Math.sqrt(c1[2] * c1[2] - aa * aa);
+    const p1 = [c1[0] + aa * u[0] - hh * u[1], c1[1] + aa * u[1] + hh * u[0]], p2 = [c1[0] + aa * u[0] + hh * u[1], c1[1] + aa * u[1] - hh * u[0]];
+    const sw = (c, a, b) => ((a[0] - c[0]) * (b[1] - c[1]) - (a[1] - c[1]) * (b[0] - c[0])) > 0 ? 0 : 1;
+    const outline = `M${n(p1[0])},${n(p1[1])} A${c1[2]},${c1[2]} 0 1 ${sw(c1, p1, p2)} ${n(p2[0])},${n(p2[1])} A${c2r},${c2r} 0 1 ${sw(c2, p2, p1)} ${n(p1[0])},${n(p1[1])} Z`;
+    let s = G("yeast", P(outline, "main body") + C(-110, 14, 50) + C(52, 44, 54), -214, 206, "budding yeast");
+    /* bacteria: a chain of cocci and one elongated cell */
+    { const x = -420, y = -310; let g = ""; for (let i = 0; i < 5; i++) g += C(x + i * 30, y + Math.sin(i * .9) * 8, 13); g += E(x + 62, y + 58, 30, 10, -14);
+      s += G("bacteria", g, x - 14, y + 104, "cocci in a chain"); }
+    /* archaeon: two short rods */
+    { const x = 120, y = -370; const rod = (px, py, rot) => `<rect class="ln" x="${px}" y="${py}" width="64" height="26" rx="13" transform="rotate(${rot} ${px + 32} ${py + 13})"/>`;
+      s += G("archaeon", rod(x, y, -12) + rod(x + 58, y + 22, -12), x - 4, y + 86, "rumen archaeon"); }
+    /* community: mixed shapes */
+    { const x = -380, y = 320, r = rng(31); let g = "";
+      for (let i = 0; i < 12; i++) { const t = r() * 6.283, rr = 14 + r() * 60, px = x + Math.cos(t) * rr * 1.2, py = y + Math.sin(t) * rr * .8; g += r() < .5 ? C(px, py, 6 + r() * 6) : E(px, py, 14 + r() * 8, 5, r() * 180); }
+      s += G("community", g, x - 86, y + 92, "a community"); }
+    /* downy mildew sporangiophore */
+    { const x = -40, y = 440; let d = `M${x},${y} L${x},${y - 130} M${x},${y - 70} L${x - 44},${y - 112} M${x},${y - 70} L${x + 44},${y - 112} M${x},${y - 104} L${x - 22},${y - 150} M${x},${y - 104} L${x + 22},${y - 150}`;
+      const tips = [[x, y - 142], [x - 52, y - 122], [x + 52, y - 122], [x - 27, y - 162], [x + 27, y - 162]];
+      s += G("pathogens", P(d) + tips.map(t => E(t[0], t[1], 7, 11, 0)).join(""), x + 70, y - 60, "downy mildew"); }
+    return s + REM(-110, 14, "−8", -110, 94, "middle");
+  }
+
+  function scenePerson() {
+    /* a taster: head in profile, glass under the nose (the yeast cell is a point in the glass) */
+    const head = "M-150,-250 C-70,-262 -8,-214 -4,-150 L6,-128 L-4,-114 L34,-58 L8,-44 L16,-28 L6,-18 L14,-4 L2,12 C10,34 -4,52 -30,52 L-74,44 C-96,70 -100,110 -96,160 M-150,-250 C-232,-240 -276,-176 -262,-100 C-254,-52 -228,-22 -222,20 L-226,160";
+    const glass = "M96,-60 C92,20 120,64 168,64 C216,64 244,20 240,-60 Z M168,64 L168,150 M124,152 L212,152 M103,0 L233,0";
+    let s = G("panel", P(head, "main") + P(glass, "main body"), -250, 200, "a taster and a sample");
+    { let d = ""; for (let i = 0; i < 6; i++) { const x = -470 + (i % 3) * 78, y = -370 + Math.floor(i / 3) * 56; d += `M${x},${y} h64 v42 h-64 Z M${x + 10},${y + 16} h${28 + (i * 7) % 16} M${x + 10},${y + 28} h20 `; }
+      s += G("consumers", P(d), -470, -234, "six labels, one burger"); }
+    s += G("sales", P("M190,-390 h100 a10,10 0 0 1 10,10 v44 a10,10 0 0 1 -10,10 h-100 l-34,-32 Z M206,-344 h62 M206,-360 h38") + C(182, -358, 5), 156, -298, "a price tag");
+    { const cx0 = -400, cy0 = 190; let d = "", c = C(cx0, cy0, 13); for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * 1.2566, x = cx0 + Math.cos(a) * 74, y = cy0 + Math.sin(a) * 74; d += `M${n(cx0 + Math.cos(a) * 13)},${n(cy0 + Math.sin(a) * 13)} L${n(cx0 + Math.cos(a) * 65)},${n(cy0 + Math.sin(a) * 65)} `; c += C(x, y, 9); }
+      s += G("teams", P(d) + c, -470, 306, "one lead, a team"); }
+    s += G("sport", C(-120, 350, 46) + P("M-120,304 V396 M-166,350 H-74 M-153,318 Q-128,350 -153,382 M-87,318 Q-112,350 -87,382"), -170, 428, "basketball");
+    s += G("cooking", P("M40,310 h110 v46 a16,16 0 0 1 -16,16 h-78 a16,16 0 0 1 -16,-16 Z M40,326 h-16 M150,326 h16 M32,310 h126 M80,310 a15,10 0 0 1 30,0 M70,290 q8,-12 0,-24 M95,290 q8,-12 0,-24 M120,290 q8,-12 0,-24"), 24, 406, "on the stove");
+    return s + REM(168, 32, "−6", 168, -78, "middle");
+  }
+
+  function sceneLand() {
+    /* fields from above: two parcels, rows following the slope (the taster is a point between two rows) */
+    let d = "M-250,-120 L120,-170 L190,60 L-200,130 Z"; for (let i = 1; i < 10; i++) { const t = i / 10; d += ` M${n(-250 + 50 * t)},${n(-120 + 250 * t)} L${n(120 + 70 * t)},${n(-170 + 230 * t)}`; }
+    let e = "M-190,160 L60,116 L96,250 L-160,292 Z"; for (let i = 1; i < 9; i++) { const t = i / 9; e += ` M${n(-190 + 250 * t)},${n(160 - 44 * t)} L${n(-160 + 256 * t)},${n(292 - 42 * t)}`; }
+    let s = G("vine", P(d, "main body") + P(e, "body"), -160, 330, "rows, seen from above");
+    s += G("mountains", P("M-220,-250 L-180,-270 L-150,-330 L-130,-345 L-112,-300 L-90,-290 L-60,-380 L-40,-410 L-20,-392 L0,-330 L20,-310 L44,-360 L60,-372 L78,-320 L110,-290 L150,-262 L180,-250"), -220, -216, "the Dolomites");
+    { const cx0 = -400, cy0 = -120; let l = "", v = ""; for (let i = 0; i <= 120; i++) { const th = i / 120 * 6.2832, rr = 62 * (1 + .30 * Math.cos(5 * (th + Math.PI / 2)) + .07 * Math.cos(10 * th)) * (Math.abs(th - Math.PI / 2 * 1) < .16 ? .55 : 1); l += (i ? "L" : "M") + n(cx0 + Math.cos(th) * rr) + "," + n(cy0 + Math.sin(th) * rr); }
+      for (let i = 0; i < 5; i++) { const th = -Math.PI / 2 + (i - 2) * 1.2566; v += `M${cx0},${cy0 + 18} L${n(cx0 + Math.cos(th) * 66)},${n(cy0 + Math.sin(th) * 66)} `; }
+      s += G("protection", P(l + " Z") + P(v + `M${cx0},${cy0 + 18} V${cy0 + 96}`) + C(cx0 - 24, cy0 - 20, 7) + C(cx0 + 22, cy0 - 34, 5) + C(cx0 + 30, cy0 + 8, 6), -486, 8, "a leaf with spots"); }
+    s += G("breeding", C(266, -340, 13) + `<rect class="ln" x="338" y="-353" width="26" height="26"/>` + P("M279,-340 H338 M308,-340 V-296 M250,-296 H366 M250,-296 V-276 M308,-296 V-276 M366,-296 V-276") + C(250, -263, 13) + `<rect class="ln" x="295" y="-276" width="26" height="26"/>` + C(366, -263, 13), 236, -216, "a cross, three seedlings");
+    s += G("garden", P("M-486,300 h130 M-420,300 C-420,272 -424,252 -420,230 M-420,240 C-450,220 -474,236 -464,254 C-446,258 -430,250 -420,240 M-420,232 C-398,206 -370,216 -372,238 C-388,248 -408,244 -420,232"), -486, 336, "a seedling");
+    { let c = "", w = ""; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const x = 290 + i * 64, y = -60 + j * 64; c += C(x, y, 4); w += `M${x - 30},${y - 30} L${x + 30},${y + 30} M${x - 30},${y + 30} L${x + 30},${y - 30} `; }
+      s += G("bellussera", P(w) + c, 254, 142, "Bellussera, from above"); }
+    return s + REM(-36, -4, "0", -2, 2);
+  }
+
+  /* ---------- the globe: dotted land, graticule, nine pins. It turns and zooms to a place ---------- */
+  const LAND = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgH/wHwAAAAAAAAAAAAAA8Mf/PwALAAAYAAAAAACY9OP/HwAAAATAAQAAAAAYfQP+HwAAQID/LwgAwAPA0x/8BwAwAOz///8B4f///3X8AQD+8+//////wP///z04YAD3//////9/4P//HwwwAMD7//////86AMH/H1wAAETz/////wcCAAD/f/wAAAT5/////wEDAAD+//0BAPr//////w8BAAD4/z8AAPj//////w8AAAD4/z8AAPi/3v///wsAAAD4/x8AALof7v///wkAAAD4/wcAAA7O3///bwAAAAD4/wcAAA7p3///XwQAAADw/wMAAHwA////DwMAAADg/wEAAP4Z////nwAAAACADwEAAP9/7///HwAAAAAADwAAgP//H///DwAAAAAABgIAgP///vj7AwAAAAAAThAAgP//fPB4AQAAAAAAeAAAwP//PXD4EAAAAAAAwAAAwP//D2DgAAAAAAAAgLgAgP//H2CAAAAAAAAAAPwAAP//HwAAIAAAAAAAAPwHAML/DwAQDAAAAAAAAPwHAID/BwBgBwAAAAAAAP4fAID/AwBAFgEAAAAAAP5/AAD/AQBAAA4AAAAAAP7/AAD/AQAAAxwAAAAAAPz/AAD/AQAAAAAAAAAAAPh/AAD/EwAAgAkAAAAAAPB/AAD/GQAA4BsAAAAAAOB/AAD/CAAA8B8AAAAAAOA/AAD+DAAA/D8AAAAAAPAPAAB+AAAA/H8AAAAAAPAPAAB+AAAA/H8AAAAAAPAHAAA8AAAA+H8AAAAAAPADAAAEAAAACDwAAAAAAPgBAAAAAAAAADhAAAAAAHgAAAAAAAAAAABAAAAAADAAAAAAAAAAAAAgAAAAADgAAAAAAAAAAAAQAAAAABgAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAACAAAAAA8ID//x8AAAAAAHAAAED3//f///8DAAAI9PIAgP////////8PAPj//x8A+P////////8HQPz//wM4/P////////8DAP7////8//////////8H//v/////////////////////////////////////", RAD = Math.PI / 180, GC = [-60, -30], GR = 290, HOME = [12, 42];
+  const landPts = (() => { const b = atob(LAND), out = []; for (let i = 0; i < 7200; i++) if (b.charCodeAt(i >> 3) >> (i & 7) & 1) out.push([(i % 120) * 3 - 178.5, 88.5 - Math.floor(i / 120) * 3]); return out; })();
+  const PINS = [
+    { name: "Ponte di Piave, Italy", years: "2019 to 2022", lon: 12.47, lat: 45.72, tags: ["home", "work"], text: "Home. Harvest labs at Viticoltori Ponte and Cantine Paladin." },
+    { name: "Trento, Italy", years: "2021 to 2026", lon: 11.12, lat: 46.07, tags: ["study", "work"], text: "University of Trento, BSc and MSc. Thesis internship at Fondazione Edmund Mach." },
+    { name: "Les Riceys, France", years: "2023", lon: 4.37, lat: 47.99, tags: ["work"], text: "Assistant de chef de cave at Champagne Taisne Riocour." },
+    { name: "Blenheim, New Zealand", years: "2024", lon: 173.95, lat: -41.51, tags: ["work"], text: "Lab technician and cellar hand at Spring Creek Vintners." },
+    { name: "Servian, France", years: "2024", lon: 3.30, lat: 43.43, tags: ["work"], text: "Assistant winemaker at Domaine de la Baume." },
+    { name: "Porto, Portugal", years: "2025", lon: -8.61, lat: 41.15, tags: ["study"], text: "Erasmus programme on tradition in culinary innovation at the University of Porto." },
+    { name: "Wageningen, Netherlands", years: "2025 to 2026", lon: 5.67, lat: 51.97, tags: ["study"], text: "Erasmus+ semester at Wageningen University & Research." },
+    { name: "Sebastopol, California", years: "2026", lon: -122.82, lat: 38.40, tags: ["work"], text: "Winemaking lab supervisor at Kosta Browne." },
+    { name: "McMinnville, Oregon", years: "2026", lon: -123.20, lat: 45.21, tags: ["work"], text: "Cellar hand at Lingua Franca." }
+  ];
+  const globe = { lon: HOME[0], lat: HOME[1], k: 1, sel: -1, anim: 0 };
+  function proj(lon, lat) { const l = (lon - globe.lon) * RAD, ph = lat * RAD, p0 = globe.lat * RAD, cp = Math.cos(ph); return [GC[0] + GR * globe.k * cp * Math.sin(l), GC[1] - GR * globe.k * (Math.cos(p0) * Math.sin(ph) - Math.sin(p0) * cp * Math.cos(l)), Math.sin(p0) * Math.sin(ph) + Math.cos(p0) * cp * Math.cos(l)]; }
+  const A_EARTH = proj(PINS[0].lon, PINS[0].lat);
+  function sceneEarth() {
+    let s = `<circle id="gHit" cx="${GC[0]}" cy="${GC[1]}" r="${GR}" fill="transparent"/><circle class="ln main" cx="${GC[0]}" cy="${GC[1]}" r="${GR}"/><clipPath id="gClip"><circle cx="${GC[0]}" cy="${GC[1]}" r="${GR}"/></clipPath><g clip-path="url(#gClip)"><path id="gGrat" class="ln" style="stroke-opacity:.16"/><path id="gLand" class="pt" stroke-width="2.4" style="opacity:.8"/>` +
+      PINS.map((q, i) => `<g class="spec pin" data-k="p${i}"><circle r="14" fill="transparent"/><circle class="ln ring" r="11"/>${DOT(0, 0, 7)}</g>`).join("") + `</g><text id="gLab" class="lab"></text>`;
+    s += G("rocks", P("M300,-250 L286,-330 L304,-372 L322,-330 L310,-250 M304,-372 L304,-262 M330,-250 L332,-310 L348,-336 L362,-306 L356,-250 M348,-336 L346,-262 M278,-250 L266,-296 L276,-318 L288,-300 M256,-250 H376"), 256, -216, "a crystal cluster");
+    s += G("scouts", P("M-510,340 H-370 M-496,340 L-440,252 L-384,340 M-440,252 L-448,238 M-440,252 L-432,238 M-440,340 L-440,296 L-456,340"), -510, 376, "a scout tent");
+    return s + REM(A_EARTH[0], A_EARTH[1], "2", A_EARTH[0] - 34, A_EARTH[1] + 6, "end");
+  }
+  function drawGlobe() {
+    const R2 = GR * GR * 1.02; let d = "", gd = "";
+    for (const q of landPts) { const v = proj(q[0], q[1]), dx = v[0] - GC[0], dy = v[1] - GC[1]; if (v[2] > .02 && dx * dx + dy * dy < R2) d += `M${n(v[0])},${n(v[1])}h.01`; }
+    for (let lon = -180; lon < 180; lon += 30) { let pen = false; for (let lat = -90; lat <= 90; lat += 5) { const v = proj(lon, lat); if (v[2] > 0) { gd += (pen ? "L" : "M") + n(v[0]) + "," + n(v[1]); pen = true; } else pen = false; } }
+    for (let lat = -60; lat <= 60; lat += 30) { let pen = false; for (let lon = -180; lon <= 180; lon += 5) { const v = proj(lon, lat); if (v[2] > 0) { gd += (pen ? "L" : "M") + n(v[0]) + "," + n(v[1]); pen = true; } else pen = false; } }
+    $("gLand").setAttribute("d", d); $("gGrat").setAttribute("d", gd);
+    document.querySelectorAll("#world .pin").forEach((el, i) => { const v = proj(PINS[i].lon, PINS[i].lat); el.style.display = v[2] > .05 ? "" : "none"; el.setAttribute("transform", `translate(${n(v[0])} ${n(v[1])})`); });
+    const lab = $("gLab"); if (globe.sel >= 0) { const v = proj(PINS[globe.sel].lon, PINS[globe.sel].lat); lab.textContent = PINS[globe.sel].name; lab.setAttribute("x", n(v[0] + 20)); lab.setAttribute("y", n(v[1] + 6)); } else lab.textContent = "";
+    const atHome = globe.k === 1 && Math.abs(globe.lon - HOME[0]) < .01 && Math.abs(globe.lat - HOME[1]) < .01, rem = document.querySelector("#world .lvl[data-id='earth'] .rem"); if (rem) rem.style.display = atHome ? "" : "none";
+  }
+  function globeTo(lon, lat, k) {
+    cancelAnimationFrame(globe.anim);
+    if (reduce.matches) { globe.lon = lon; globe.lat = lat; globe.k = k; drawGlobe(); return; }
+    const a = { lon: globe.lon, lat: globe.lat, k: globe.k }, dl = ((lon - a.lon + 540) % 360) - 180, t0 = performance.now(), ez = bez(.16, 1, .3, 1);
+    const step = t => { const q = Math.min(1, (t - t0) / 900), e = ez(q); globe.lon = q >= 1 ? lon : a.lon + dl * e; globe.lat = q >= 1 ? lat : a.lat + (lat - a.lat) * e; globe.k = q >= 1 ? k : a.k + (k - a.k) * e; drawGlobe(); if (q < 1) globe.anim = requestAnimationFrame(step); };
+    globe.anim = requestAnimationFrame(step);
+  }
+
+  const G_PT = (x, y) => { const c = Math.cos(-.35), sn = Math.sin(-.35), Y = y * .5; return [x * c - Y * sn - 20, x * sn + Y * c + 10]; };   /* the galaxy disc, tilted */
+  const A_STARS = G_PT(Math.cos(3.25) * 170, Math.sin(3.25) * 170);
+  function sceneStars() {
+    /* a spiral galaxy: two arms and a core, all points (the Earth is one of them). Around it, four named stars: her own constellation */
+    const r = rng(42); let d = "", b = "";
+    for (let i = 0; i < 1500; i++) { let x, y;
+      if (r() < .22) { const a = r() * 6.2832, q = Math.pow(r(), 1.8) * 70; x = Math.cos(a) * q; y = Math.sin(a) * q; }
+      else { const t = Math.pow(r(), .7) * 3.6, rad = 34 * Math.exp(.62 * t), a = t * 1.25 + (i % 2 ? Math.PI : 0) + (r() - .5) * .5; x = Math.cos(a) * rad + (r() - .5) * rad * .22; y = Math.sin(a) * rad + (r() - .5) * rad * .22; }
+      const q = G_PT(x, y), m = `M${n(q[0])},${n(q[1])}h.01`; if (r() < .08) b += m; else d += m; }
+    let s = `<g class="spec" data-k="space"><path class="pt" stroke-width="1.8" style="opacity:.8" d="${d}"/><path class="pt" stroke-width="3.4" d="${b}"/>${LAB(-330, 250, "our galaxy, sketched")}</g>`;
+    const st = [["three", -390, -300, "three years old"], ["alien", -170, -372, "the alien"], ["hack", 110, -330, "Margherita Hack"], ["lucente", 300, -210, "Stella Lucente"]];
+    s += `<path class="ln" style="stroke-opacity:.3;stroke-dasharray:3 7" d="M${st.map(q => q[1] + "," + q[2]).join(" L")}"/>`;
+    for (const [k, x, y, t] of st) s += G(k, P(`M${x - 16},${y} H${x + 16} M${x},${y - 16} V${y + 16} M${x - 6},${y - 6} L${x + 6},${y + 6} M${x - 6},${y + 6} L${x + 6},${y - 6}`, "main"), x + 26, y + 6, t);
+    return s + REM(A_STARS[0], A_STARS[1], "7");
+  }
+  function sceneEnd() { const r = rng(8); let d = ""; for (let i = 0; i < 260; i++) { const a = r() * 6.2832, q = 40 + Math.pow(r(), .6) * 480; d += `M${n(Math.cos(a) * q)},${n(Math.sin(a) * q * .8)}h.01`; } return `<path class="pt" stroke-width="2" style="opacity:.7" d="${d}"/>` + REM(0, 0, "21"); }
+
+  /* ---------- content (wireframe.md) ---------- */
+  const L = [
+    { id: "molecules", exp: "−9", unit: "molecule", title: "What is it made of?", scene: sceneMolecule, photo: null,
+      body: "The first question I ask of any food. I have measured small molecules in labs in five countries, and trained at Wageningen on the instruments that find them.",
+      specs: [
+        { k: "aroma", name: "Aroma molecules", tags: ["hands-on", "passion"], stat: ["12", "aroma molecules in the record"], text: "Smell is why I chose this field. This one is 2-phenylethanol: rose, made by yeast from an amino acid. It is one of twelve in the record, from black pepper to cork taint." },
+        { k: "acids", name: "Acids and sugars", tags: ["hands-on"], stat: ["5", "countries where I have worked in a lab"], text: "Tartaric, malic, glucose, fructose. Titratable acidity, buffer capacity and enzymatic assays on Metrohm, Mettler Toledo and Y-series analysers." },
+        { k: "so2", name: "Preservatives and gases", tags: ["hands-on"], text: "Free and total SO₂ by titration, aspiration and enzymatic assay. Dissolved oxygen and CO₂. Inert-gas handling with argon, nitrogen and CO₂." },
+        { k: "tannins", name: "Proteins, pectins, tannins", tags: ["hands-on"], text: "Protein and tartaric stability, pectin and turbidity tests, filterability, and fining trials and must treatments with bentonite, PVPP, chitosan and plant proteins." },
+        { k: "auth", name: "Authenticity and contaminants", tags: ["studied"], text: "At Wageningen: how chromatography, mass spectrometry, NMR, NIR and isotope ratios show what a food really is, and what should not be in it." }
+      ] },
+    { id: "dna", exp: "−8", unit: "DNA and proteins", title: "Reading the code.", scene: sceneDNA, anchor: [-380, -230], photo: ["photos/lab-fem.jpg", "Fondazione Edmund Mach, 2026", "A gloved hand holding a pipette over PCR plates under a lab hood."],
+      body: "Genes, and the proteins they build. My thesis sits here, next to the enzyme I modelled at Wageningen.",
+      specs: [
+        { k: "thesis", name: "Grapevine DNA", tags: ["hands-on"], stat: ["282", "accessions genotyped"], text: "My MSc thesis: SSR genotyping to locate resistance to downy and powdery mildew. Multiplex PCR, capillary electrophoresis, allele calling, pedigree checks, haplotypes at the Rpv, Run and Ren loci." },
+        { k: "gpxa", name: "GpxA", tags: ["hands-on"], stat: ["1.2 Å", "RMSD. Graded 9.7/10"], text: "A glutathione peroxidase from the rumen archaeon <i>Methanobrevibacter ruminantium</i> M1. I predicted its structure and compared it with the cow's own GPx1. They almost overlap, which points to possible horizontal gene transfer." },
+        { k: "gwas", name: "GWAS and QTL data", tags: ["hands-on"], text: "The second half of the thesis: curating and standardising published results for the Grapevine QTL-Browser, following FAIR principles." },
+        { k: "omics", name: "Sequencing and omics", tags: ["hands-on", "studied"], text: "First hands-on Oxford Nanopore run at Wageningen. Since November 2026, a master in omics data analysis at the University of Padova." },
+        { k: "editing", name: "Genome editing", tags: ["studied", "passion"], text: "CRISPR and the new plant breeding techniques are the field I am most drawn to. I studied them in my MSc, and my thesis feeds marker-assisted breeding. Hands-on editing is my next step." }
+      ] },
+    { id: "microbes", exp: "−6", unit: "microbe", title: "Ecology with a deadline.", scene: sceneMicrobe, anchor: [-110, 14], photo: ["photos/pigeage.jpg", "Punching down the cap, from inside the tank", "Caterina in a safety harness, knee-deep in a steel tank of fermenting red grapes."],
+      body: "Yeasts, bacteria, archaea and the communities they form. I have grown them, counted them, kept them healthy and hunted the ones that spoil.",
+      specs: [
+        { k: "yeast", name: "Yeast", tags: ["hands-on"], stat: ["70,000 hL", "the winery I propagated starter yeast for"], text: "Starter cultures in four wineries on three continents: propagation in bioreactors, activation, nutrition plans, cell counts in a Bürker chamber, fermentation kinetics." },
+        { k: "bacteria", name: "Lactic and spoilage bacteria", tags: ["hands-on"], text: "Malolactic starters in Champagne and California. PCR screening for <i>Brettanomyces</i> and acetic bacteria, and sterility plating in the cellar." },
+        { k: "archaeon", name: "A rumen archaeon", tags: ["studied"], text: "<i>Methanobrevibacter ruminantium</i> M1, a methane producer from the cow's rumen. The source of GpxA." },
+        { k: "community", name: "Microbial communities", tags: ["hands-on", "studied"], text: "Microbial Ecology at Wageningen with Hauke Smidt: sterile cultures, plating, and a research proposal on microbiome engineering built on 16S, metabolomics and RNA-seq." },
+        { k: "pathogens", name: "Plant pathogens", tags: ["studied"], text: "Downy and powdery mildew, the two diseases behind my thesis, and the biofungicides that can stand in for chemistry." }
+      ] }
+    ,{ id: "people", exp: "0", unit: "person", title: "What people perceive, want and buy.", scene: scenePerson, anchor: [168, 32], photo: ["photos/degustazione.jpg", "Nose first", "Caterina smelling a glass of wine."],
+      body: "A product is finished when someone chooses it. I have worked on both sides of that choice: measuring it, and standing in front of the customer.",
+      specs: [
+        { k: "panel", name: "Sensory panels", tags: ["hands-on"], stat: ["3", "AIS sommelier levels, 2024 to 2026"], text: "I trained and calibrated panels with Betina Piqueras-Fiszman and Flavia Gasperi. QDA, CATA, Napping, sorting, JAR. AIS sommelier, all three levels." },
+        { k: "consumers", name: "Consumers", tags: ["hands-on"], stat: ["6", "label versions tested: two names, three colours"], text: "Our Wageningen study: renaming a plant-based burger a “patty” lowers its appeal, and label colour changes what people expect to taste." },
+        { k: "sales", name: "Customers and sales", tags: ["hands-on"], stat: ["40", "guests at one tasting I ran"], text: "A season as personal shopping assistant at Decathlon, client visits at a Champagne house, communication with portfolio clients at Kosta Browne, and tastings I ran as a sommelier." },
+        { k: "teams", name: "Business and teams", tags: ["hands-on", "studied"], stat: ["10", "cellar staff coordinated"], text: "Agri-food marketing and innovation law in my MSc, two UniCredit #GenNext hackathons, the Future Founder Days. I coordinated about ten cellar staff, trained a lab intern and served as student representative." },
+        { k: "sport", name: "Sport", tags: ["passion"], stat: ["2017", "national title"], text: "Italian national champion in artistic roller skating in 2017. Then basketball, with the Wageningen Sphynx during my exchange. Now the gym." },
+        { k: "cooking", name: "Cooking", tags: ["passion"], text: "I love cooking. In 2025 I joined an Erasmus programme on tradition in culinary innovation at the University of Porto." }
+      ] },
+    { id: "land", exp: "2", unit: "land", title: "A product of land and work.", scene: sceneLand, anchor: [-36, -4], photo: ["photos/terra.jpg", "Soil in hand, from the start", "Caterina as a small child, holding soil in her hands."],
+      body: "I grew up in Veneto, where what is on the table comes from someone's field. My grandfather, a mechanic with a very large garden, taught me to work the soil.",
+      specs: [
+        { k: "vine", name: "Vineyards", tags: ["hands-on"], stat: ["8", "harvests since 2019"], text: "Eight harvests since 2019 in Veneto, Champagne, Languedoc, Marlborough, Sonoma and the Willamette Valley. Ripeness sampling, winter pruning." },
+        { k: "protection", name: "Crop protection", tags: ["hands-on", "studied"], stat: ["200 ha", "of vineyards monitored"], text: "Disease monitoring across a winery's vineyards. Biopesticides, biofungicides and semiochemicals in my MSc." },
+        { k: "breeding", name: "Breeding and quality", tags: ["studied"], text: "Plant physiology, fruit quality and ripening, new breeding techniques. My thesis hybrids are bred to need less spraying." },
+        { k: "garden", name: "The garden", tags: [], text: "Wine was never a luxury at home. It is what our grandparents drank when there was little else in the house." },
+        { k: "bellussera", name: "The Bellussera", tags: ["studied"], stat: ["2", "years to finish the BSc"], text: "My BSc thesis: the historic vine-training system of the Piave as a cultural symbol." },
+        { k: "mountains", name: "Mountains", tags: ["passion"], text: "I love the mountains, and the Dolomites. Trento, where I studied, sits right among them." }
+      ] },
+    { id: "earth", exp: "7", unit: "Earth", title: "I go and see for myself.", scene: sceneEarth, anchor: [A_EARTH[0], A_EARTH[1]], photo: ["photos/miniera-ora.jpg", "Looking for malachite", "Caterina with a headlamp, looking at green malachite in the rock."],
+      body: "Nine places where I have lived, studied and worked, on three continents. Pick one and the globe turns to it.",
+      specs: PINS.map((q, i) => ({ k: "p" + i, name: q.name, years: q.years, tags: q.tags, text: q.text, pin: i })).concat([
+        { k: "rocks", name: "Rocks and minerals", tags: ["passion"], text: "I look for them myself, all of them: headlamp, hammer, and off I go." },
+        { k: "scouts", name: "Scouts", tags: [], stat: ["10", "years in the scouts"], text: "Ten years in AGESCI. Patrol leader, and at fourteen I was organising exchanges with scout groups across Europe." }
+      ]) },
+    { id: "stars", exp: "21", unit: "stars", title: "Dreams lead to the stars.", scene: sceneStars, anchor: [A_STARS[0], A_STARS[1]], photo: ["photos/hack.jpg", "Margherita Hack, my hero", "Caterina as a child next to the astrophysicist Margherita Hack.", "50% 25%", true],
+      body: "My answer as a child, when people asked why I wanted to be an astronomer. The stars came first, and I still mean to reach space.",
+      specs: [
+        { k: "three", name: "Three years old", tags: [], stat: ["3", "my age when I learned to read and write"], text: "I taught myself to read and write at three, on astronomy books. My parents found out when I started reading them the road signs." },
+        { k: "alien", name: "The alien", tags: [], text: "The other children called me the alien: always in my own world, a thousand ideas at once. I never changed for anyone, and science gave me a way to read the world." },
+        { k: "hack", name: "Margherita Hack", tags: [], text: "My hero, the astrophysicist. I met her as a child and I still have the photo." },
+        { k: "lucente", name: "Stella Lucente", tags: [], text: "My scout name: shining star. They said I shone brighter than the others." },
+        { k: "space", name: "Space", tags: ["passion"], text: "As a child I wanted to be an astronomer and go to space. I am a dreamer, and I still look up." }
+      ] },
+    { id: "contact", exp: "26", unit: "the observable universe", closing: true, scene: sceneEnd, anchor: [0, 0], photo: null, specs: [] }
+  ];
+  const expHTML = e => `10<sup>${e}</sup> m`;
+
+  /* ---------- build the world ---------- */
+  world.innerHTML = `<g class="seed" id="seed"><circle cx="0" cy="0" r="90" fill="transparent"/><circle class="halo" cx="0" cy="0" r="24"/><circle class="core" cx="0" cy="0" r="11"/>${LAB(0, 70, EXP("−9"), "middle")}</g>` + L.map((l, i) => `<g class="lvl" id="L${i}" data-id="${l.id}">${l.scene()}</g>`).join("");
+  const groups = L.map((l, i) => $("L" + i)), seed = $("seed");
+  world.querySelectorAll(".spec:not(.pin)").forEach(g => {     /* a generous hit area for every sample */
+    const b = g.getBBox(), r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    r.setAttribute("class", "hit"); r.setAttribute("x", b.x - 14); r.setAttribute("y", b.y - 14); r.setAttribute("width", b.width + 28); r.setAttribute("height", b.height + 28);
+    g.insertBefore(r, g.firstChild);
+  });
+  const ladder = $("ladder");
+  ladder.innerHTML = L.filter(l => !l.closing).map((l, i) => `<li><button type="button" data-go="${i}" title="10^${l.exp.replace("−", "-")} m, ${l.unit}" aria-label="${l.unit}"></button></li>`).join("");
+  drawGlobe();
+
+  /* ---------- camera ---------- */
+  let z = -1, cur = -1, open = null, raf = 0, busy = false, cx = 0, cy = 0, B = 1, wide = true;
+  const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const bez = (x1, y1, x2, y2) => { const cxx = 3 * x1, bx = 3 * (x2 - x1) - cxx, ax = 1 - cxx - bx, cyy = 3 * y1, by = 3 * (y2 - y1) - cyy, ay = 1 - cyy - by;
+    return x => { let t = x; for (let i = 0; i < 8; i++) { const d = ((ax * t + bx) * t + cxx) * t - x, g = (3 * ax * t + 2 * bx) * t + cxx; if (Math.abs(d) < 1e-5 || Math.abs(g) < 1e-6) break; t -= d / g; } t = Math.max(0, Math.min(1, t)); return ((ay * t + by) * t + cyy) * t; }; };
+  const easeZoom = bez(.5, 0, .1, 1);     /* camera move: soft start, long landing */
+
+  function place(g, sc, ox, oy, op) {
+    if (op <= .004) { g.style.display = "none"; return; }
+    g.style.display = ""; g.style.opacity = op;
+    g.setAttribute("transform", `translate(${n(cx + B * ox)} ${n(cy + B * oy)}) scale(${(B * sc).toFixed(4)})`);
+  }
+  function draw() {
+    groups.forEach(q => { q.style.display = "none"; }); seed.style.display = "none";
+    if (reduce.matches && land) drawSky(performance.now());
+    if (z < 0) {                                           /* opening: dive into the dot, down to the smallest scale */
+      const e = z + 1;
+      place(seed, Math.pow(K, e), 0, 0, 1 - smooth(0, .22, e));
+      place(groups[0], Math.pow(K, e - 1), 0, 0, smooth(.15, .65, e));
+      return;
+    }
+    const i = Math.min(L.length - 1, Math.floor(z)), f = z - i, up = L[i + 1];
+    if (!up || f === 0) { place(groups[i], 1, 0, 0, 1); return; }
+    const a = up.anchor, s = Math.pow(K, 1 - f), k = 1 - f / s;   /* the scene below always sits on its anchor in the scene above */
+    place(groups[i + 1], s, -s * a[0] * k, -s * a[1] * k, smooth(.1, .6, f));
+    place(groups[i], s / K, a[0] * f, a[1] * f, 1 - smooth(.45, .92, f));
+  }
+  /* ---------- atmosphere: one canvas behind the scene. Opening = night forest under the Dolomites; inside the zoom = light in the mist ---------- */
+  const sky = $("sky"), g = sky.getContext("2d");
+  let SW = 0, SH = 0, DP = 1, land = null, ptx = 0, pty = 0, pcx = 0, pcy = 0;
+  const vnoise = (() => { const r = rng(5), v = Array.from({ length: 512 }, r); return x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return v[i & 511] + (v[(i + 1) & 511] - v[i & 511]) * u; }; })();
+  const fbm = x => vnoise(x) * .55 + vnoise(x * 2.13 + 7.1) * .28 + vnoise(x * 4.71 + 19.3) * .17;
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+  /* colour follows the scale: forest green down small, blue as the view opens into sky, plum-black among the stars. [deep, light] */
+  const TONE = [[[6, 24, 26], [18, 86, 84]], [[6, 24, 26], [20, 92, 88]], [[7, 28, 27], [30, 98, 86]], [[8, 30, 30], [51, 96, 88]], [[7, 26, 30], [22, 90, 100]], [[6, 20, 32], [15, 76, 92]], [[9, 10, 22], [51, 43, 55]], [[6, 6, 14], [40, 36, 54]]];
+  const UNI = (() => { const r = rng(21); return Array.from({ length: 260 }, () => [r(), r(), r() < .06 ? 2.4 : .7 + r() * 1.2, .35 + r() * .6, r() * 6.2832]); })();
+  const MOTES = (() => { const r = rng(11); return Array.from({ length: 90 }, () => ({ th: r() * 6.2832, u: r(), r: .5 + r() * 1.1, a: .15 + r() * .45, p: r() * 6.2832 })); })();
+
+  function buildLand() {
+    const r = rng(77), hz = cy - .04 * SH, topH = Math.min(.36 * SH, hz - 92), x0 = -.12 * SW, x1 = 1.12 * SW, tc = cx / SW - .03, ws = wide ? 1 : 1.7;
+    /* three towers in the middle, lower massifs either side: [offset, half-width, height]. Each side of a tower steps down in ledges, like the real walls */
+    const towers = [[0, .062, 1], [.10, .048, .84], [-.088, .040, .70], [-.26, .085, .50], [-.40, .07, .40], [.25, .08, .58], [.40, .10, .46], [.55, .07, .34], [-.56, .09, .32]].map(t => {
+      const side = () => { const k = [[0, 1], [.07 + .05 * r(), .95 + .04 * r()], [.20 + .06 * r(), .84 + .06 * r()], [.27 + .04 * r(), .66 + .08 * r()], [.42 + .05 * r(), .60 + .06 * r()], [.50 + .04 * r(), .40 + .08 * r()], [.66 + .05 * r(), .34 + .05 * r()], [.76 + .04 * r(), .16 + .05 * r()], [1, 0]]; return a => { for (let i = 1; i < k.length; i++) if (a <= k[i][0]) return k[i - 1][1] + (k[i][1] - k[i - 1][1]) * (a - k[i - 1][0]) / (k[i][0] - k[i - 1][0]); return 0; }; };
+      return [t[0], t[1], t[2], side(), side()];
+    });
+    const pts = [];
+    for (let i = 0; i <= 640; i++) {
+      const f = i / 640, x = x0 + f * (x1 - x0), xn = x / SW - tc;
+      let h = .15 + .20 * fbm(f * 8 + 3) + .07 * Math.abs(vnoise(f * 70) - .5);                                /* the ridge the towers stand on */
+      for (const [c, w, th, lf, rt] of towers) { const u = (xn - c * ws) / (w * ws), a = Math.abs(u); if (a < 1) h = Math.max(h, th * (u < 0 ? lf : rt)(a) * (1 - .07 * vnoise(f * 210 + c * 13)) + .03 * th * Math.max(0, 1 - a / .5) * (vnoise(f * 95 + c * 7) - .5)); }
+      pts.push([x, hz - h * topH]);
+    }
+    let d = `M${n(x0)},${n(hz + 60)}`; for (const q of pts) d += ` L${n(q[0])},${n(q[1])}`; d += ` L${n(x1)},${n(hz + 60)} Z`;
+    const shade = [], stri = [];
+    for (let i = 1; i < pts.length; i++) if (pts[i - 1][1] - pts[i][1] > .6 && hz - pts[i][1] > topH * .34) shade.push([pts[i - 1][0], pts[i][1], pts[i][0] - pts[i - 1][0] + .5, hz - pts[i][1]]);   /* faces turned away from the moon */
+    for (let i = 2; i < pts.length; i += 2) { const hh = hz - pts[i][1]; if (hh > topH * .3 && r() < .6) stri.push([pts[i][0], pts[i][1] + hh * r() * .2, hh * (.2 + .5 * r()), .05 + .12 * r()]); }
+    const layers = [];
+    for (let k = 0; k < 5; k++) {                           /* forested ridges, far to near: every bump on the line is a spruce */
+      const f = k / 4, base = hz + (f * (wide ? .42 : .34) - .015) * SH, amp = (.03 + .05 * f) * SH, tree = (5 + 44 * f * f) * (wide ? 1 : .7), step = 4 + 14 * f;
+      let p = `M${n(x0)},${SH + 80}`, x = x0;
+      while (x < x1) { const y = base - amp * fbm(x / SW * (3.4 - 1.6 * f) + k * 13.7), th = tree * (.5 + r()), tw = Math.max(3, th * .36);
+        p += ` L${n(x - tw / 2)},${n(y)} L${n(x - tw * .2)},${n(y - th * .5)} L${n(x - tw * .32)},${n(y - th * .46)} L${n(x)},${n(y - th)} L${n(x + tw * .32)},${n(y - th * .46)} L${n(x + tw * .2)},${n(y - th * .5)} L${n(x + tw / 2)},${n(y)}`;
+        x += step * (.55 + .9 * r()); }
+      layers.push({ path: new Path2D(p + ` L${n(x1)},${SH + 80} Z`), base, amp, f, col: css(mix([30, 96, 104], [2, 11, 13], 1 - Math.pow(1 - f, 1.7))) });
+    }
+    const st = rng(3), stars = Array.from({ length: wide ? 170 : 90 }, () => [st() * SW, st() * st() * hz * .98, .6 + st() * 1.1, st() * 6.2832]);
+    const mr = wide ? Math.max(24, Math.min(40, SH * .042)) : 18;
+    land = { hz, topH, rock: new Path2D(d), shade, stri, layers, stars, moon: [Math.min(SW - mr * 3, cx + .19 * SW), hz - topH * .86, mr] };
+    land.far = document.createElement("canvas"); land.far.width = sky.width; land.far.height = sky.height; drawFar(land.far.getContext("2d"));
+  }
+  function drawFar(c) {                                    /* everything that stands still, painted once: sky, stars, moon, Dolomites */
+    const hz = land.hz, [mx, my, mr] = land.moon; let gr;
+    c.setTransform(DP, 0, 0, DP, 0, 0);
+    gr = c.createLinearGradient(0, 0, 0, hz + .08 * SH); gr.addColorStop(0, "#040B10"); gr.addColorStop(.5, "#082630"); gr.addColorStop(1, "#1E6570");
+    c.fillStyle = gr; c.fillRect(0, 0, SW, SH);
+    c.fillStyle = "#E6F3F1"; for (const q of land.stars) { c.globalAlpha = .3 + .5 * (q[3] / 6.2832); c.fillRect(q[0], q[1], q[2], q[2]); }
+    c.globalAlpha = 1;
+    gr = c.createRadialGradient(mx, my, mr * .9, mx, my, mr * 9); gr.addColorStop(0, "rgba(150,210,216,.30)"); gr.addColorStop(1, "rgba(150,210,216,0)");
+    c.fillStyle = gr; c.fillRect(mx - mr * 9, my - mr * 9, mr * 18, mr * 18);
+    gr = c.createRadialGradient(mx - mr * .3, my - mr * .3, mr * .1, mx, my, mr); gr.addColorStop(0, "#F3F8F5"); gr.addColorStop(1, "#C9DDD9");
+    c.fillStyle = gr; c.beginPath(); c.arc(mx, my, mr, 0, 6.2832); c.fill();
+    gr = c.createRadialGradient(cx, hz, 0, cx, hz, SW * .55); gr.addColorStop(0, "rgba(97,171,186,.42)"); gr.addColorStop(1, "rgba(97,171,186,0)");   /* the light in the mist */
+    c.fillStyle = gr; c.fillRect(0, 0, SW, SH);
+    gr = c.createLinearGradient(0, hz - land.topH, 0, hz + 10); gr.addColorStop(0, "#A9C0C2"); gr.addColorStop(.5, "#5F8D94"); gr.addColorStop(1, "#27707A");
+    c.fillStyle = gr; c.fill(land.rock);                                                                     /* Dolomites, moonlit */
+    c.fillStyle = "rgba(4,22,27,.26)"; for (const q of land.shade) c.fillRect(q[0], q[1], q[2], q[3]);
+    c.lineWidth = 1; for (const q of land.stri) { c.strokeStyle = `rgba(5,24,28,${q[3]})`; c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(q[0], q[1] + q[2]); c.stroke(); }
+    gr = c.createLinearGradient(0, hz - land.topH * .55, 0, hz + 20); gr.addColorStop(0, "rgba(30,101,112,0)"); gr.addColorStop(1, "rgba(30,101,112,.96)");
+    c.fillStyle = gr; c.fillRect(0, hz - land.topH * .55, SW, land.topH * .55 + 80);
+  }
+  function drawLand(time, alpha, sc) {
+    const hz = land.hz, [mx, my] = land.moon, peak = hz - land.topH; let gr;
+    g.save(); g.globalAlpha = alpha; g.translate(cx, cy); g.scale(sc, sc); g.translate(-cx, -cy);          /* the camera dives into the firefly */
+    g.drawImage(land.far, 0, 0, SW, SH);
+    g.fillStyle = "#E6F3F1"; for (let i = 0; i < land.stars.length; i += 3) { const q = land.stars[i]; if (q[1] > peak) continue; g.globalAlpha = alpha * .5 * (.5 + .5 * Math.sin(time * .0012 + q[3])); g.fillRect(q[0], q[1], q[2], q[2]); }   /* a few of them twinkle */
+    g.globalAlpha = alpha;
+    g.globalCompositeOperation = "lighter"; g.fillStyle = "rgba(120,200,206,.03)";                           /* moon rays through the mist */
+    for (let i = 0; i < 5; i++) { const a = -.95 + i * .19 + Math.sin(time * .00012 + i) * .02, w = .05 + .03 * (i % 2); g.beginPath(); g.moveTo(mx, my); g.lineTo(mx + Math.tan(a) * (SH - my), SH); g.lineTo(mx + Math.tan(a + w) * (SH - my), SH); g.closePath(); g.fill(); }
+    g.globalCompositeOperation = "source-over";
+    land.layers.forEach((l, k) => {
+      g.save(); g.translate(pcx * (8 + 30 * l.f), pcy * (3 + 9 * l.f)); g.fillStyle = l.col; g.fill(l.path); g.restore();
+      const nx = land.layers[k + 1]; if (!nx) return;
+      gr = g.createLinearGradient(0, l.base - l.amp, 0, nx.base); gr.addColorStop(0, "rgba(70,150,160,0)"); gr.addColorStop(1, `rgba(70,150,160,${.34 * (1 - l.f)})`);
+      g.fillStyle = gr; g.fillRect(0, l.base - l.amp, SW, nx.base - l.base + l.amp);
+      const fx = ((time * .000006 * (k + 1) + k * .37) % 1.5 - .25) * SW, rx = SW * .32;                     /* a slow bank of fog between two ridges */
+      g.save(); g.translate(fx, nx.base - l.amp * .2); g.scale(1, SH * .05 / rx); gr = g.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, `rgba(110,185,192,${.16 * (1 - l.f)})`); gr.addColorStop(1, "rgba(110,185,192,0)"); g.fillStyle = gr; g.fillRect(-rx, -rx, 2 * rx, 2 * rx); g.restore();
+    });
+    if (wide) { gr = g.createLinearGradient(0, 0, SW * .6, 0); gr.addColorStop(0, "rgba(3,12,14,.80)"); gr.addColorStop(1, "rgba(3,12,14,0)"); }
+    else { gr = g.createLinearGradient(0, SH * .34, 0, SH * .52); gr.addColorStop(0, "rgba(3,12,14,0)"); gr.addColorStop(1, "rgba(3,12,14,.88)"); }
+    g.fillStyle = gr; g.fillRect(0, 0, SW, SH);                                                              /* keeps the text readable */
+    g.restore();
+  }
+  /* every scale keeps a painted world behind it, in the same language as the opening: layers, mist, light */
+  let waves = null;
+  function buildWaves() { waves = []; for (let k = 0; k < 4; k++) { const f = k / 3, base = SH * (.60 + .115 * k), amp = SH * (.05 + .035 * f); let p = `M-60,${SH + 60}`; for (let x = -60; x <= SW + 60; x += 12) p += ` L${x},${n(base - amp * fbm(x / SW * (2.2 - .6 * f) + k * 9.1 + 40))}`; waves.push({ path: new Path2D(p + ` L${SW + 60},${SH + 60} Z`), f, base, amp }); } }
+  function drawWaves(time, alpha, far, near) {             /* soft ridges without trees: liquid at the small scales, aurora at the planet */
+    waves.forEach((w, k) => {
+      g.save(); g.globalAlpha = alpha; g.translate(pcx * (6 + 22 * w.f) + Math.sin(time * .00015 + k) * 14, pcy * (2 + 6 * w.f)); g.fillStyle = css(mix(far, near, w.f)); g.fill(w.path); g.restore();
+      const nx = waves[k + 1]; if (!nx) return; const gr = g.createLinearGradient(0, w.base - w.amp, 0, nx.base); gr.addColorStop(0, css(far, 0)); gr.addColorStop(1, css(mix(far, [97, 171, 186], .5), .30 * alpha)); g.fillStyle = gr; g.fillRect(0, w.base - w.amp, SW, nx.base - w.base + w.amp);
+    });
+    g.globalAlpha = 1;
+  }
+  const BOKEH = (() => { const r = rng(31); return Array.from({ length: 18 }, () => [r(), r(), 30 + r() * 120, .05 + r() * .09, r() * 6.2832, .2 + r() * .8]); })();
+  function drawBokeh(time, alpha, col) {                    /* out-of-focus lights drifting in the liquid */
+    for (const q of BOKEH) { const x = (q[0] * 1.2 - .1) * SW + Math.sin(time * .00009 + q[4]) * 40 + pcx * 40 * q[5], y = q[1] * SH + Math.cos(time * .00011 + q[4]) * 26 + pcy * 20 * q[5], R = q[2] * (wide ? 1 : .55);
+      const gr = g.createRadialGradient(x, y, R * .5, x, y, R); gr.addColorStop(0, css(col, q[3] * alpha)); gr.addColorStop(.88, css(col, q[3] * 1.7 * alpha)); gr.addColorStop(1, css(col, 0)); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, 6.2832); g.fill(); }
+  }
+  const NEB = [[.62, .38, .5, [51, 43, 55], .95], [.28, .64, .42, [15, 76, 92], .38], [.84, .72, .38, [74, 74, 88], .5], [.46, .16, .34, [51, 96, 88], .24]];
+  function drawNebula(alpha) {                              /* plum and blue clouds, and the band of the Milky Way */
+    for (const q of NEB) { const x = q[0] * SW + pcx * 14, y = q[1] * SH + pcy * 8, R = q[2] * Math.max(SW, SH), gr = g.createRadialGradient(x, y, 0, x, y, R); gr.addColorStop(0, css(q[3], q[4] * alpha)); gr.addColorStop(1, css(q[3], 0)); g.fillStyle = gr; g.fillRect(0, 0, SW, SH); }
+    g.save(); g.translate(SW / 2, SH / 2); g.rotate(-.5); const gr = g.createLinearGradient(0, -SH * .2, 0, SH * .2); gr.addColorStop(0, "rgba(150,175,205,0)"); gr.addColorStop(.5, `rgba(150,175,205,${.11 * alpha})`); gr.addColorStop(1, "rgba(150,175,205,0)"); g.fillStyle = gr; g.fillRect(-SW, -SH * .2, SW * 2, SH * .4); g.restore();
+  }
+  function drawPlanet(alpha) {                              /* the globe as a lit sphere with its atmosphere */
+    const x = cx + B * GC[0], y = cy + B * GC[1], R = B * GR; let gr = g.createRadialGradient(x, y, R * .9, x, y, R * 1.55); gr.addColorStop(0, `rgba(97,171,186,${.46 * alpha})`); gr.addColorStop(1, "rgba(97,171,186,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R * 1.55, 0, 6.2832); g.fill();
+    gr = g.createRadialGradient(x - R * .35, y - R * .35, R * .1, x, y, R); gr.addColorStop(0, `rgba(28,112,128,${.7 * alpha})`); gr.addColorStop(1, `rgba(5,22,36,${.85 * alpha})`); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, 6.2832); g.fill();
+  }
+  function drawSky(time) {
+    pcx += (ptx - pcx) * .06; pcy += (pty - pcy) * .06;
+    g.setTransform(DP, 0, 0, DP, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+    const zc = Math.max(0, z), i = Math.min(TONE.length - 2, Math.floor(zc)), deep = mix(TONE[i][0], TONE[i + 1][0], zc - i), light = mix(TONE[i][1], TONE[i + 1][1], zc - i);
+    g.fillStyle = css(deep); g.fillRect(0, 0, SW, SH);
+    let gr = g.createRadialGradient(cx, cy, 0, cx, cy, Math.max(SW, SH) * .6); gr.addColorStop(0, css(light, .95)); gr.addColorStop(.5, css(light, .32)); gr.addColorStop(1, css(light, 0));
+    g.fillStyle = gr; g.fillRect(0, 0, SW, SH);
+    const wS = 1 - smooth(2, 3, z), wL = smooth(2, 3, z) * (1 - smooth(4, 5, z)), wE = smooth(4, 5, z) * (1 - smooth(5.2, 6, z)), wN = smooth(5, 6, z);
+    if (wN > .003) drawNebula(wN);
+    if (wL > .003) { drawLand(time, wL, 1.9 - .9 * smooth(3, 4, z)); g.fillStyle = `rgba(4,16,18,${.34 * wL})`; g.fillRect(0, 0, SW, SH); }   /* person: among the trees. Land: the whole valley under the Dolomites */
+    if (wS > .003) { drawBokeh(time, wS, mix(light, [97, 171, 186], .6)); drawWaves(time, wS, mix(light, [30, 96, 104], .5), [3, 14, 16]); }
+    if (wE > .003) { drawWaves(time, wE * .8, [16, 70, 96], [4, 14, 26]); drawPlanet(Math.max(0, 1 - Math.abs(z - 5) * 2.4)); }
+    if (z > 4.5) {                                          /* the blue becomes a sky, then a graphic universe: points and four-ray stars */
+      const a = smooth(4.5, 6, z); g.fillStyle = g.strokeStyle = "#E6F3F1"; g.lineWidth = 1;
+      for (const q of UNI) { const x = q[0] * SW + pcx * 8, y = q[1] * SH + pcy * 4; g.globalAlpha = a * q[3] * (.65 + .35 * Math.sin(time * .001 + q[4]));
+        if (q[2] > 2) { const l = 5 + 5 * q[3]; g.beginPath(); g.moveTo(x - l, y); g.lineTo(x + l, y); g.moveTo(x, y - l); g.lineTo(x, y + l); g.stroke(); } else g.fillRect(x, y, q[2], q[2]); }
+      g.globalAlpha = 1;
+    }
+    const R = Math.max(SW, SH) * .7; g.fillStyle = "#CFEDEA";
+    for (const m of MOTES) {                                 /* dust in the light: it streams past as the scale changes */
+      let u = (m.u - z * .85 + time * .0000035) % 1; if (u < 0) u += 1;
+      const rad = (.05 + Math.pow(u, 1.5) * 1.05) * R, th = m.th + time * .000012;
+      g.globalAlpha = m.a * Math.sin(Math.PI * u) * (.7 + .3 * Math.sin(time * .0011 + m.p));
+      g.beginPath(); g.arc(cx + Math.cos(th) * rad + pcx * 20 * u, cy + Math.sin(th) * rad * .8 + pcy * 10 * u, m.r * (.6 + u), 0, 6.2832); g.fill();
+    }
+    g.globalAlpha = 1;
+    if (z > -1) {                                           /* a quiet side for the text, as in the opening */
+      const k = Math.min(1, z + 1) * (1 - wL);
+      if (wide) { gr = g.createLinearGradient(0, 0, SW * .58, 0); gr.addColorStop(0, `rgba(3,12,14,${.72 * k})`); gr.addColorStop(1, "rgba(3,12,14,0)"); }
+      else { gr = g.createLinearGradient(0, SH * .36, 0, SH * .5); gr.addColorStop(0, "rgba(3,12,14,0)"); gr.addColorStop(1, `rgba(3,12,14,${.86 * k})`); }
+      g.fillStyle = gr; g.fillRect(0, 0, SW, SH);
+    }
+    if (z < 0) { const e = z + 1, a = 1 - smooth(.08, .6, e); if (a > .003) drawLand(time, a, Math.pow(K, e)); }
+    gr = g.createRadialGradient(SW / 2, SH / 2, Math.min(SW, SH) * .45, SW / 2, SH / 2, Math.max(SW, SH) * .8); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.42)");
+    g.fillStyle = gr; g.fillRect(0, 0, SW, SH);
+  }
+  function loop(t) { if (raf || t - lastSky > 30) { lastSky = t; drawSky(t); } if (!reduce.matches) requestAnimationFrame(loop); }   /* slow air: half rate when the camera is still */
+  let lastSky = 0;
+
+  function layout() {
+    const W = stage.clientWidth, H = stage.clientHeight; wide = W >= 960;
+    world.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    if (wide) { const m = W >= 1200 ? 80 : 48, left = m + Math.min(460, W * .36) + 48; cx = left + (W - left) / 2; cy = H / 2; B = Math.min(W - left, H - 96) / 1040; }
+    else { const top = 104, h = H * .46 - top; cx = W / 2; cy = top + h / 2; B = Math.min(W * 1.1, h * 1.2) / 1040; }
+    SW = W; SH = H; DP = Math.min(1.5, window.devicePixelRatio || 1); sky.width = Math.round(SW * DP); sky.height = Math.round(SH * DP); buildLand(); buildWaves();
+    draw(); if (reduce.matches) drawSky(performance.now()); if (cur >= 0) renderShot();
+  }
+
+  /* ---------- panel ---------- */
+  const tags = t => `<span class="tags">${t.map(x => `<i>${x}</i>`).join("")}</span>`;
+  function renderPanel() {
+    const l = L[cur];
+    panel.classList.toggle("wide", !!l.closing);
+    if (l.closing) {
+      panel.innerHTML = `<h2 class="title t-display">I dream big, and then I make a plan.</h2><p class="t-lead">Ad astra.</p>
+        <p class="body t-body">Everything here is connected. Finding what joins it all is what I call beauty, and I will never get tired of seeing it. Beauty is life.</p>
+        <p class="body t-body">I am looking for R&amp;D and data analysis roles in agrifood and food science. Home base: Ede, the Netherlands.</p>
+        <div class="row"><a class="btn primary" href="mailto:catemarton@gmail.com">Write to me</a><a class="btn" href="https://www.linkedin.com/in/caterina-marton-b23110143" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="#record" data-record="1">Programme and press</a><button class="btn" type="button" data-go="0">Zoom back in</button></div>
+        <p class="mail t-data">catemarton@gmail.com</p>`;
+    } else if (open) {
+      const s = l.specs.find(x => x.k === open);
+      panel.innerHTML = `<button class="back t-small" type="button" data-back="1">All in this scale</button>
+        <div class="card"><h3 class="t-h3">${s.name}</h3>${tags(s.tags)}<p class="text t-body">${s.text}</p>
+        <div class="card-b"><p class="stat">${s.stat ? `<b class="t-datal">${s.stat[0]}</b><span class="t-small">${s.stat[1]}</span>` : s.years ? `<b class="t-datal">${s.years}</b>` : ""}</p>${DRAFT ? `<div class="slot t-data">photo</div>` : ""}</div></div>`;
+    } else {
+      panel.innerHTML = `<h2 class="title t-h2">${l.title}</h2><p class="body t-body">${l.body}</p>
+        <ul class="specs">${l.specs.map(s => `<li><button class="s-row${s.years ? " place" : ""}" type="button" data-k="${s.k}"><span>${s.name}</span>${s.years ? `<span class="yr t-data">${s.years}</span>` : tags(s.tags)}</button></li>`).join("")}</ul>`;
+    }
+    panel.classList.remove("enter"); void panel.offsetWidth; panel.classList.add("enter");
+    groups[cur].classList.toggle("dim", !!open);
+    groups[cur].querySelectorAll(".spec").forEach(q => q.classList.toggle("on", q.dataset.k === open));
+    if (l.id === "earth") {                                   /* the small zoom on the Earth: the globe turns to the chosen place and comes closer */
+      const sp = open && l.specs.find(x => x.k === open), pin = sp && sp.pin !== undefined ? sp.pin : -1;
+      if (pin !== globe.sel || (pin < 0 && globe.k !== 1)) { globe.sel = pin; if (pin >= 0) globeTo(PINS[pin].lon, PINS[pin].lat, Math.abs(PINS[pin].lon - 8) < 20 && PINS[pin].lat > 35 ? 2.4 : 1.5); else globeTo(HOME[0], HOME[1], 1); }
+    }
+    if (!wide) renderShot();
+  }
+  function renderShot() {
+    const l = L[cur];
+    shot.innerHTML = l.photo ? `<img src="${l.photo[0]}" alt="${l.photo[2]}" style="object-position:${l.photo[3] || "50% 50%"}"><figcaption class="t-data">${l.photo[1]}</figcaption>` : (DRAFT && !l.closing ? `<div class="slot t-data">photo</div>` : "");
+    shot.hidden = !shot.innerHTML; shot.classList.toggle("land", !!(l.photo && l.photo[4]));
+    if (wide) { if (shot.parentNode !== stage) stage.appendChild(shot); } else if (!open) panel.appendChild(shot);
+  }
+  function settle() {
+    stage.classList.remove("moving"); world.classList.add("settled");
+    const inZoom = cur >= 0;
+    intro.hidden = inZoom; panel.hidden = !inZoom; $("readout").hidden = !inZoom;
+    ladder.querySelectorAll("button[data-go]").forEach(b => b.setAttribute("aria-current", String(+b.dataset.go === cur)));
+    if (!inZoom) { outBtn.hidden = true; shot.hidden = true; setHash("top"); return; }
+    const l = L[cur], up = L[cur + 1];
+    $("rdExp").innerHTML = expHTML(l.exp); $("rdName").textContent = l.unit;
+    outBtn.hidden = !up;
+    if (up) $("outL").innerHTML = `Zoom out to <b>${expHTML(up.exp)}</b>`;
+    $("zin").disabled = cur === 0; $("zout").disabled = !up;
+    open = null; renderPanel(); renderShot();
+    setHash(l.id);
+  }
+  function setHash(id) { /* the address is left alone, so a reload always starts from the opening */ }
+  function go(target) {
+    target = Math.max(-1, Math.min(L.length - 1, target));
+    if (target === cur || raf || busy) return;
+    stage.classList.add("moving"); world.classList.remove("settled");
+    groups.forEach(g => { g.classList.remove("dim"); g.querySelectorAll(".spec.on").forEach(x => x.classList.remove("on")); });
+    if (cur < 0) intro.hidden = true;
+    if (globe.sel >= 0 || globe.k !== 1 || globe.lon !== HOME[0]) { cancelAnimationFrame(globe.anim); globe.sel = -1; globe.lon = HOME[0]; globe.lat = HOME[1]; globe.k = 1; drawGlobe(); }
+    const from = z, dist = Math.abs(target - from);
+    cur = target;
+    if (cur >= 0) { $("rdExp").innerHTML = expHTML(L[cur].exp); $("rdName").textContent = L[cur].unit; }
+    if (reduce.matches) {                                   /* reduced motion: a short dissolve instead of the camera move */
+      busy = true; world.style.opacity = 0;
+      setTimeout(() => { z = target; draw(); settle(); world.style.opacity = 1; busy = false; }, 200);
+      return;
+    }
+    const dur = 1500 + 600 * (dist - 1), t0 = performance.now();
+    const tick = t => {
+      const p = Math.min(1, (t - t0) / dur);
+      z = p >= 1 ? target : from + (target - from) * easeZoom(p);
+      draw();
+      if (p < 1) raf = requestAnimationFrame(tick); else { raf = 0; settle(); }
+    };
+    raf = requestAnimationFrame(tick);
+  }
+
+  /* ---------- input ---------- */
+  $("start").addEventListener("click", () => go(0));
+  seed.addEventListener("click", () => go(0));
+  outBtn.addEventListener("click", () => go(cur + 1));
+  $("zout").addEventListener("click", () => go(cur + 1));
+  $("zin").addEventListener("click", () => go(cur - 1));
+  document.querySelector(".hud-top .name").addEventListener("click", e => { e.preventDefault(); go(-1); });
+  ladder.addEventListener("click", e => { const b = e.target.closest("button[data-go]"); if (b) go(+b.dataset.go); });
+  panel.addEventListener("click", e => {
+    const row = e.target.closest("[data-k]"), back = e.target.closest("[data-back]"), jump = e.target.closest("[data-go]");
+    if (row) { open = row.dataset.k; renderPanel(); } else if (back) { open = null; renderPanel(); } else if (jump) go(+jump.dataset.go);
+  });
+  world.addEventListener("click", e => {
+    if (cur < 0 || raf) return;
+    const rem = e.target.closest(".rem"), sp = e.target.closest(".spec");
+    if (rem && rem.closest(".lvl") === groups[cur]) go(cur - 1);
+    else if (sp && sp.closest(".lvl") === groups[cur]) { open = open === sp.dataset.k ? null : sp.dataset.k; renderPanel(); }
+  });
+  let drag = null;                                           /* drag the globe to turn it */
+  world.addEventListener("pointerdown", e => { if (e.target.id !== "gHit" || raf || cur < 0 || L[cur].id !== "earth") return; drag = [e.clientX, e.clientY]; cancelAnimationFrame(globe.anim); e.target.setPointerCapture(e.pointerId); });
+  world.addEventListener("pointermove", e => { if (!drag) return; const f = 1 / (B * GR * globe.k * RAD); globe.lon -= (e.clientX - drag[0]) * f; globe.lat = Math.max(-80, Math.min(80, globe.lat + (e.clientY - drag[1]) * f)); drag = [e.clientX, e.clientY]; drawGlobe(); });
+  world.addEventListener("pointerup", () => { drag = null; }); world.addEventListener("pointercancel", () => { drag = null; });
+  let wheelLock = 0;
+  world.addEventListener("wheel", e => {
+    e.preventDefault(); const now = performance.now();
+    if (raf || now < wheelLock || Math.abs(e.deltaY) < 12) return;
+    wheelLock = now + 1800; go(cur + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: false });
+  window.addEventListener("keydown", e => {
+    if (!record.hidden) { if (e.key === "Escape") showRecord(false); return; }
+    if (e.target.closest("input,textarea")) return;
+    if (e.key === "ArrowUp" || e.key === "PageUp") { e.preventDefault(); go(cur + 1); }
+    else if (e.key === "ArrowDown" || e.key === "PageDown") { e.preventDefault(); go(cur - 1); }
+    else if (e.key === "Escape") { if (open) { open = null; renderPanel(); } else go(-1); }
+  });
+  window.addEventListener("pointermove", e => { if (e.pointerType === "mouse") { ptx = e.clientX / SW * 2 - 1; pty = e.clientY / SH * 2 - 1; } });
+  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(layout, 120); });
+
+  /* ---------- record ---------- */
+  const record = $("record");
+  const showTab = id => { record.querySelectorAll(".rec-sec").forEach(q => { q.hidden = q.id !== id; }); record.querySelectorAll("[data-tab]").forEach(q => q.setAttribute("aria-selected", String(q.dataset.tab === id))); };
+  const showRecord = (on, to) => { record.hidden = !on; stage.classList.toggle("rec-open", on); if (on) { showTab(to || "education"); record.scrollTop = to ? $(to).offsetTop - $("recBar").offsetHeight : 0; $("recBack").focus(); } };
+  $("tabs").addEventListener("click", e => { const q = e.target.closest("[data-tab]"); if (!q) return; showTab(q.dataset.tab); record.scrollTop = $(q.dataset.tab).offsetTop - $("recBar").offsetHeight; });
+  showTab("education");
+  document.addEventListener("click", e => { const r = e.target.closest("[data-record]"); if (r) { e.preventDefault(); showRecord(true, r.dataset.record === "press" ? "press" : null); } });
+  $("recBack").addEventListener("click", () => showRecord(false));
+
+  /* ---------- boot ---------- */
+  layout(); requestAnimationFrame(loop);
+  const want = L.findIndex(l => "#" + l.id === location.hash);
+  if (want >= 0) { z = cur = want; intro.hidden = true; draw(); settle(); }
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(layout);
+})();
+</script>
+</body>
+</html>
